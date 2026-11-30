@@ -32,3 +32,38 @@
   .home-banner-copy{padding:225px 20px 24px}
   .home-banner .main-poster{object-position:54% 32%}
 }
+
+
+/* Final hero artwork fit: preserve the full 16:9 composition on desktop. */
+@media(min-width:951px){
+  .home-intro{
+    height:auto;
+    align-items:stretch;
+  }
+  .home-banner{
+    height:auto;
+    min-height:0;
+    aspect-ratio:16 / 9;
+  }
+  .home-banner .main-poster{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center center;
+    transform:none;
+    filter:none;
+    image-rendering:auto;
+  }
+  .home-banner-copy{
+    min-height:100%;
+    box-sizing:border-box;
+    justify-content:flex-end;
+    padding:30px 34px;
+  }
+  .home-timer-panel{
+    height:auto;
+    min-height:100%;
+    max-height:none;
+    box-sizing:border-box;
+  }
+}
