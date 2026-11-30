@@ -10,3 +10,25 @@
 
 /* Prominent live action shown when a release countdown reaches zero. */
 .s7-live-now{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:10px;padding:8px 12px;border-radius:10px;background:linear-gradient(110deg,#ff4f88,#a72eff);color:#fff!important;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 5px 18px #ff4f8830}.s7-live-now:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+
+/* Camilo homepage artwork: improve framing and perceived clarity. */
+.home-banner{min-height:clamp(500px,40vw,560px)}
+.home-banner .main-poster{
+  object-fit:cover;
+  object-position:50% 34%;
+  image-rendering:auto;
+  filter:contrast(1.07) saturate(1.045);
+  transform:scale(1.006);
+}
+.home-banner-copy{padding-top:clamp(230px,23vw,285px)}
+@media(min-width:1100px){.home-banner-copy{padding-top:270px}}
+@media(max-width:950px){
+  .home-banner{min-height:540px}
+  .home-banner-copy{padding-top:245px}
+}
+@media(max-width:540px){
+  .home-banner{min-height:0}
+  .home-banner-copy{padding:225px 20px 24px}
+  .home-banner .main-poster{object-position:54% 32%}
+}
