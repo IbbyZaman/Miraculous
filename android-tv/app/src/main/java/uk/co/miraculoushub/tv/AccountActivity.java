@@ -29,7 +29,7 @@ public class AccountActivity extends Activity {
     LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(310),dp(54));p.bottomMargin=dp(15);content.addView(item,p);
     item.setOnClickListener(v->action.run());
     item.setOnFocusChangeListener((v,focus)->{
-      item.setBackground(panel(focus?0xffff376f:background,12));
+      item.setBackground(panel(focus?0xffe8175d:background,12));
       item.animate().scaleX(focus?1.045f:1).scaleY(focus?1.045f:1).setDuration(120).start();
     });
   }
@@ -39,7 +39,7 @@ public class AccountActivity extends Activity {
     auth=TvFirebase.auth(this);render();
   }
   private void render(){
-    ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(0xff090b12);
+    ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(0xff0a0a0f);
     setContentView(scroll);
     content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
     content.setPadding(dp(68),dp(35),dp(45),dp(45));scroll.addView(content);
@@ -51,21 +51,21 @@ public class AccountActivity extends Activity {
       TextView signed=text("Signed in as "+(user.getEmail()==null?"your MiraculousHub account":user.getEmail()),19,false);
       signed.setPadding(0,dp(20),0,dp(26));content.addView(signed);
       button("Sign out",0xff342338,()->{auth.signOut();render();});
-      button("Back to TV",0xff22283b,()->finish());
+      button("Back to TV",0xff1a1a28,()->finish());
       return;
     }
     TextView tip=text("Scan a QR code with your phone to sign in with Google or email — no TV keyboard needed.",16,false);
     tip.setTextColor(0xffbac4d6);tip.setPadding(0,dp(16),0,dp(18));content.addView(tip);
-    button("Sign in with QR code",0xffc52f6c,()->startActivityForResult(new Intent(this,TvPairActivity.class),87));
+    button("Sign in with QR code",0xffe8175d,()->startActivityForResult(new Intent(this,TvPairActivity.class),87));
     TextView intro=text("Or enter your email and password here. Watching does not require an account.",15,false);
     intro.setTextColor(0xffbac4d6);intro.setPadding(0,dp(15),0,dp(23));content.addView(intro);
     email=new EditText(this);email.setHint("Email address");email.setHintTextColor(0xffa2aabb);email.setTextColor(-1);
     email.setSingleLine(true);email.setInputType(33);email.setTextSize(17);
-    email.setBackground(panel(0xff222638,12));email.setPadding(dp(18),0,dp(18),0);
+    email.setBackground(panel(0xff1a1a28,12));email.setPadding(dp(18),0,dp(18),0);
     LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(dp(520),dp(55));ep.bottomMargin=dp(15);content.addView(email,ep);
     password=new EditText(this);password.setHint("Password");password.setHintTextColor(0xffa2aabb);
     password.setTextColor(-1);password.setSingleLine(true);password.setInputType(129);password.setTextSize(17);
-    password.setBackground(panel(0xff222638,12));password.setPadding(dp(18),0,dp(18),0);
+    password.setBackground(panel(0xff1a1a28,12));password.setPadding(dp(18),0,dp(18),0);
     LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(520),dp(55));pp.bottomMargin=dp(13);content.addView(password,pp);
     message=text("",14,false);message.setTextColor(0xffffa4c1);content.addView(message);
     button("Sign in",0xffae2a57,()->authenticate(false));

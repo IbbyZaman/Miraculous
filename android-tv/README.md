@@ -7,20 +7,17 @@ Open the folder in Android Studio (with Android SDK 35 and JDK 17+), allow Gradl
 
 Alternatively, with Gradle 8.9 installed and the Android SDK configured: `gradle assembleDebug`.
 
-## What works in this first version
-- Android TV launcher banner; landscape layout; D-pad focusable side navigation, season rows, and Back.
-- 157 bundled Miraculous episode entries from the supplied website ZIP (fallback).
-- Fetches `https://upload.miraculoushub.co.uk/catalog` on every app opening or using Refresh, merging uploaded episode cards, removing unpublished entries and showing uploaded trailers.
-- Uses the website's `https://video.miraculoushub.co.uk/video/sXXeXX` endpoint for playback via Android's **Media3 ExoPlayer** with HLS support.
-- Simple local Continue Watching (last opened episode only).
+## What's in this version (v2 redesign)
+- Resolution-independent UI (designed at 1920x1080 and scaled), matching the website's premium dark theme.
+- Cinematic home: hero for the newest episode, Continue Watching with progress bars (signed-in), Season 7, Recently Added, Monthly Anime, Trailers and a Live banner.
+- Series page with season chips and a 4-column episode grid; Anime pages with 24-episode batches; Trailers grid; My List.
+- D-pad focus with scale, ring and play-button feedback; the screen only rebuilds when the catalogue actually changes.
+- Live catalogue from the website + upload Worker, Firebase sign-in (QR pairing), cloud resume, Media3 ExoPlayer (HLS), in-app OTA updater.
 
-## Important limitations / next steps
-- This is **source code, not a compiled APK**. SDK/Gradle are not installed in the current environment.
-- Media URLs depend on your deployed Cloudflare Workers and security settings. Workers that require browser sessions, referrer validation or special headers may reject the native TV player; adjust Worker authentication safely for native clients. Only play content you are allowed to distribute.
-- Firebase login and cloud playback-position syncing, artwork loading, the separate anime catalogue and live stream are **not yet connected**. Do not call this feature-complete.
-- Uploaded content updates automatically when the app is opened/refreshed; *app code/design* updates still require a new APK.
-- The Worker catalogue is live, but the 157 bundled baseline episodes are baked into the APK. Editing those baseline episodes on the website won't automatically edit the APK unless changed through the live catalogue.
-- Test navigation and playback on a real Android TV before distributing; Play Protect / unknown app install prompts can vary by TV.
+## Notes
+- Media URLs depend on your deployed Cloudflare Workers; only play content you are allowed to distribute.
+- Design/code changes need a new APK (the build workflow publishes it and the in-app updater offers it); uploaded content updates live.
+- The workflow builds this `android-tv/` folder directly.
 
 ## Easiest build: GitHub Actions (no Android Studio)
 1. Create a **private** GitHub repository (or use a new public repository if you prefer).

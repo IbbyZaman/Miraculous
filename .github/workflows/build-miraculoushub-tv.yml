@@ -6,8 +6,6 @@ on:
     branches: [main, master]
     paths:
       - 'android-tv/**'
-      - 'MiraculousHubTV-redesign-source (1).zip'
-      - 'MiraculousHubTV-redesign-source (2).zip'
       - '.github/workflows/build-miraculoushub-tv.yml'
 
 jobs:
@@ -18,24 +16,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Extract the exact uploaded TV source ZIP
+      - name: Select TV project
         run: |
           set -euo pipefail
-          ZIP="MiraculousHubTV-redesign-source (2).zip"
-          if [ ! -f "$ZIP" ]; then ZIP="MiraculousHubTV-redesign-source (1).zip"; fi
-          test -f "$ZIP"
-          echo "Building source archive: $ZIP"
-          mkdir -p uploaded-tv-source
-          unzip -q "$ZIP" -d uploaded-tv-source
-          if [ -f uploaded-tv-source/android-tv/build.gradle ]; then
-            echo "TV_PROJECT_DIR=uploaded-tv-source/android-tv" >> "$GITHUB_ENV"
-          elif [ -f uploaded-tv-source/build.gradle ]; then
-            echo "TV_PROJECT_DIR=uploaded-tv-source" >> "$GITHUB_ENV"
-          else
-            echo "Could not find build.gradle in the uploaded ZIP:"
-            find uploaded-tv-source -maxdepth 4 -type f | head -80
-            exit 1
-          fi
+          test -f android-tv/build.gradle
+          echo "TV_PROJECT_DIR=android-tv" >> "$GITHUB_ENV"
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -60,7 +45,7 @@ jobs:
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
             keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-      - name: Build Android TV APK from uploaded ZIP
+      - name: Build Android TV APK
         run: gradle --no-daemon -p "$TV_PROJECT_DIR" :app:assembleDebug
       - name: Verify TV APK signer
         run: |
@@ -71,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MiraculousHubTV-APK
-          path: uploaded-tv-source/**/app/build/outputs/apk/debug/app-debug.apk
+          path: android-tv/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Prepare TV download
         run: cp "$TV_PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" MiraculousHubTV.apk
