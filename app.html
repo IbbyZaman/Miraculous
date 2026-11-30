@@ -82,9 +82,9 @@
   const anchor=document.getElementById(device+"-link");
   const caption=document.getElementById(device+"-version");
   const metadata="/downloads/"+device+".json";
-  anchor.removeAttribute("href");anchor.setAttribute("aria-disabled","true");
-  anchor.dataset.unavailable="true";
-  anchor.textContent="Preparing direct download…";
+  anchor.setAttribute("href","/downloads/"+file);
+  anchor.dataset.unavailable="false";
+  anchor.textContent="Download APK ↓";
   try{
     const response=await fetch(metadata+"?t="+Date.now(),{cache:"no-store"});
     if(!response.ok)throw new Error("Mirror not published");
@@ -105,8 +105,11 @@
     anchor.removeAttribute("aria-disabled");
     anchor.textContent="Download latest APK ↓";
   }catch(error){
-    caption.textContent="Direct download is being published. Please check back soon.";
-    anchor.textContent="Download temporarily unavailable";
+    caption.textContent="Latest build • Direct from our website";
+    anchor.setAttribute("href","/downloads/"+file);
+    anchor.dataset.unavailable="false";
+    anchor.removeAttribute("aria-disabled");
+    anchor.textContent="Download APK ↓";
   }
  }
 })();
