@@ -1,7 +1,7 @@
 (()=>{
  const $=id=>document.getElementById(id);let active='upload';
  const owner=()=>{const user=window.MH_AUTH?.user();return user?.emailVerified&&!user?.isAnonymous&&user?.email?.toLowerCase()==='ibbyzaman4@gmail.com'};
- const sections=[['upload','uploadTab','videoUploadPanel'],['cards','cardsTab','episodeAdmin'],['timers','timersTab','timerAdmin']];
+ const sections=[['upload','uploadTab','videoUploadPanel'],['cards','cardsTab','episodeAdmin'],['timers','timersTab','timerAdmin'],['songs','songsTab','songUploadPanel']];
  function refresh(){if(!owner()&&active!=='upload')active='upload';const busy=window.mhUploaderBusy?.();
   for(const [name,tabId,panelId] of sections){const tab=$(tabId);tab.hidden=name!=='upload'&&!owner();tab.disabled=!!busy;tab.setAttribute('aria-selected',String(name===active));tab.tabIndex=name===active?0:-1;$(panelId).hidden=name!==active;}
   $('publishUploadWrap').hidden=!owner()||$('type').value!=='episode';$('publishUploadHelp').hidden=!owner()||$('type').value!=='episode';$('editEpisodeDetails').hidden=!owner()||$('type').value!=='episode';
