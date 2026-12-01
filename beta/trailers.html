@@ -5,4 +5,4 @@ for(const trailer of items){const a=document.createElement("a");a.className="bet
 async function load(){let items=(window.MH_TRAILERS||[]).filter(x=>x&&x.title&&x.id);if(!items.length){try{const c=await fetch("https://upload.miraculoushub.co.uk/catalog");if(!c.ok)throw Error("Catalogue unavailable");const data=await c.json();items=(data.entries||[]).filter(x=>x.kind==="trailer"&&x.id)}catch(error){msg.textContent="Couldn't refresh previews; please try again."}}draw(items)}
 Promise.resolve(window.MH_CATALOG_READY).then(load,load);load();
 })();
-</script></body></html>
+</script><script src="/maintenance.js?v=20261201-1"></script></body></html>
