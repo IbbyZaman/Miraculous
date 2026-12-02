@@ -88,7 +88,7 @@ function cleanEntry(body){
   if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||!title||title.length>160||artist.length>160||/[<>\x00-\x1f]/.test(title+artist))throw new Error("Enter a song title (up to 160 characters) and a valid ID.");
   if(!["mp3","m4a","ogg","wav"].includes(ext))throw new Error("Song must be an MP3, M4A, OGG or WAV file.");
   if(coverExt&&!["jpg","png","webp"].includes(coverExt))throw new Error("Cover must be a JPG, PNG or WEBP image.");
-  return {kind:"song",id,title,artist,ext,coverExt:coverExt||null,key:`songs/${id}.${ext}`,coverKey:coverExt?`songs/${id}.cover.${coverExt}`:null};
+  return {kind:"song",id,title,artist,ext,coverExt:coverExt||null,key:"songs/"+id+"."+ext,coverKey:coverExt?"songs/"+id+".cover."+coverExt:null};
  }
  const season=Number(body?.season),episode=Number(body?.episode),title=String(body?.title||"").trim(),thumbnail=String(body?.thumbnail||"").trim();
  if(!Number.isInteger(season)||season<1||season>7||!title||title.length>160||/[<>\x00-\x1f]/.test(title))throw new Error("Choose a season from 1–7 and a title of 1–160 characters.");
@@ -141,7 +141,7 @@ async function trailer(request,env,url){
 async function song(request,env,url){
  const id=url.searchParams.get("id")||"",cover=url.searchParams.get("cover")==="1";
  if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id))return json(request,{error:"Invalid song."},400);
- const saved=await env.VIDEOS.get(`catalog/song/${id}.json`);if(!saved)return json(request,{error:"Song not found."},404);
+ const saved=await env.VIDEOS.get("catalog/song/"+id+".json");if(!saved)return json(request,{error:"Song not found."},404);
  const entry=await saved.json(),key=cover?entry.coverKey:entry.key;if(!key)return json(request,{error:"No cover for this song."},404);
  const obj=request.method==="HEAD"?await env.VIDEOS.head(key):await env.VIDEOS.get(key);if(!obj)return json(request,{error:"Song file not found."},404);
  const headers={...cors(request),"Content-Type":obj.httpMetadata?.contentType||"application/octet-stream","Content-Length":String(obj.size),"X-Content-Type-Options":"nosniff"};
