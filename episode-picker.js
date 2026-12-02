@@ -9,8 +9,15 @@
  const style = document.createElement("style");
  style.textContent = `
   .yoyo-btn svg{width:20px;height:20px;display:block;margin:auto}
-  .yoyo-btn.spinning svg{animation:ep-yoyo .6s linear infinite}
+  .yoyo-btn svg{overflow:visible}
+  .yoyo-btn.spinning{filter:drop-shadow(0 0 6px rgba(200,60,255,.9))}
+  .yoyo-btn.spinning .yoyo-body{animation:ep-yoyo .45s linear infinite;transform-origin:16px 15px}
+  .yoyo-btn.spinning .yoyo-orbit{animation:ep-orbit 1.1s linear infinite;transform-origin:16px 16px}
+  .yoyo-core{opacity:0;transform-origin:16px 15px}
+  .yoyo-btn.call .yoyo-core{animation:ep-core .9s ease-out forwards}
   @keyframes ep-yoyo{to{transform:rotate(360deg)}}
+  @keyframes ep-orbit{to{transform:rotate(360deg)}}
+  @keyframes ep-core{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(1)}}
   .ep-picker{position:fixed;inset:0;z-index:9500;background:rgba(5,7,12,.94);color:#f5f7ff;overflow:auto;padding:24px 18px 40px;box-sizing:border-box;font-family:system-ui,sans-serif}
   .ep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;max-width:1100px;margin:0 auto 18px}
   .ep-head h2{margin:2px 0 4px;font-size:clamp(24px,4vw,34px)}
@@ -22,12 +29,12 @@
   .ep-tile.seen{opacity:.45}
   .ep-tile .ep-code{font-size:12px;color:#8ea0c8;letter-spacing:.06em}
   .ep-tile .ep-title{font-size:15px;line-height:1.3}
-  .ep-tile.hot{border-color:#e6262b;background:#2a1520;transform:scale(1.04)}
-  .ep-tile.landed{border-color:#e6262b;background:#e6262b;box-shadow:0 0 0 4px rgba(230,38,43,.35)}
+  .ep-tile.hot{border-color:#c83cff;background:#2a1234;transform:scale(1.04)}
+  .ep-tile.landed{border-color:#d7ff5a;background:#3b1450;box-shadow:0 0 0 4px rgba(200,60,255,.4),0 0 18px rgba(215,255,90,.5)}
  `;
  document.head.append(style);
 
- const yoyo = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="6" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="13" r="7.5" fill="#e6262b"/><circle cx="12" cy="13" r="2.2" fill="#111"/><circle cx="8.6" cy="11" r="1.1" fill="#111"/><circle cx="15.4" cy="15" r="1.1" fill="#111"/></svg>';
+ const yoyo = '<svg viewBox="0 0 32 32" aria-hidden="true"><g class="yoyo-orbit"><ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#ff4fd8" stroke-width="1.1" stroke-dasharray="3 2.5"/><ellipse cx="16" cy="16" rx="11" ry="14" transform="rotate(60 16 16)" fill="none" stroke="#c83cff" stroke-width="0.9" stroke-dasharray="2 3"/></g><g class="yoyo-body"><line x1="16" y1="23" x2="16" y2="31" stroke="#ff4fd8" stroke-width="1"/><circle cx="16" cy="15" r="8" fill="#e6262b"/><circle cx="12.5" cy="12" r="1.7" fill="#111"/><circle cx="19.5" cy="13" r="1.7" fill="#111"/><circle cx="15" cy="19" r="1.4" fill="#111"/></g><circle class="yoyo-core" cx="16" cy="15" r="2.6" fill="#d7ff5a"/></svg>';
 
  function ensureData(callback) {
   if (Array.isArray(window.MH_EPISODES) && window.MH_EPISODES.length) return callback();
@@ -45,7 +52,7 @@
  function openPicker(onReady) {
   ensureData(() => {
    const episodes = (window.MH_EPISODES || []).filter(e => e && e.season && e.episode);
-   if (!episodes.length) { onReady(); return; }
+   if (!episodes.length) { onReady(false); return; }
    const seen = new Set(readSeen());
    const unseen = episodes.filter(e => !seen.has(codeOf(e)));
    const pool = unseen.length ? unseen : episodes;
@@ -61,7 +68,7 @@
     : "You have opened every episode, so this is a random pick.";
    const grid = overlay.querySelector(".ep-grid");
    let busy = true;
-   const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); onReady(); };
+    const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); onReady(false); };
    const onKey = event => { if (event.key === "Escape") close(); };
    overlay.querySelector(".ep-close").addEventListener("click", close);
    document.addEventListener("keydown", onKey);
@@ -101,7 +108,7 @@
     if (last) {
      tiles[index].classList.add("landed");
      busy = false;
-     onReady();
+     onReady(true);
      setTimeout(() => go(pick), 900);
      return;
     }
@@ -125,7 +132,13 @@
   button.addEventListener("click", () => {
    if (button.classList.contains("spinning")) return;
    button.classList.add("spinning");
-   openPicker(() => button.classList.remove("spinning"));
+   openPicker(landed => {
+    button.classList.remove("spinning");
+    if (landed) {
+     button.classList.add("call");
+     setTimeout(() => button.classList.remove("call"), 950);
+    }
+   });
   });
   actions.insertBefore(button, document.getElementById("searchOpen") || actions.firstChild);
  }
