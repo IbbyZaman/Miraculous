@@ -1406,6 +1406,8 @@ $("captions").onclick=()=>{
  $("captions").style.background=subtitleTrack.mode==="showing"?"var(--accent)":"rgba(17,17,22,.76)";
  showToast(subtitleTrack.mode==="showing"?"Subtitles on":"Subtitles off");
 };
+try{const seenKey="mh-seen-episodes";const seenList=JSON.parse(localStorage.getItem(seenKey)||"[]");const seenCode=ep.season+"x"+ep.episode;if(!seenList.includes(seenCode)){seenList.push(seenCode);localStorage.setItem(seenKey,JSON.stringify(seenList.slice(-500)))}}catch(e){}
+if(new URLSearchParams(location.search).get("play")==="1"){v.addEventListener("canplay",()=>{v.play().catch(()=>{})},{once:true})}
 setupSubtitles();
 partySync=window.MHWatchTogether.create({video:v,worker:VIDEO_WORKER,media:{path:mediaPath,title:ep.title},onNotice:showToast,
  beforeOpen:async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else document.webkitExitFullscreen?.();}if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();}catch{} $("settingsMenu").hidden=true;}
@@ -1413,5 +1415,5 @@ partySync=window.MHWatchTogether.create({video:v,worker:VIDEO_WORKER,media:{path
 
 })();
 </script>
-<script src="song-player.js?v=player-2"></script></body>
+<script src="song-player.js?v=player-2"></script><script src="episode-picker.js?v=picker-1"></script></body>
 </html>
