@@ -49,7 +49,24 @@
   .mhp-seek,.mhp-vol{accent-color:#e7e7e7;width:100%;margin:0}
   .mhp-side{display:flex;justify-content:flex-end;align-items:center;gap:10px;color:#8f8f8f}
   .mhp-vol{max-width:120px}
-  @media (max-width:720px){.mhp{grid-template-columns:1fr;gap:8px;padding:8px 12px}.mhp-side{display:none}.mh-player-on{padding-bottom:150px}}
+  .mhp-disc{display:none;position:fixed;left:12px;bottom:14px;z-index:9001;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;overflow:hidden;background:#1b1b1b;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+  .mhp-disc[hidden]{display:none!important}
+  .mhp-disc img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;animation:mhp-spin 6s linear infinite;animation-play-state:paused}
+  .mhp-disc img[hidden]{display:none}
+  .mhp-disc.is-playing img{animation-play-state:running}
+  .mhp-disc.no-cover{background:radial-gradient(circle,#3a3a3a 0 28%,#111 30%)}
+  .mhp-close{display:none;position:absolute;top:2px;right:8px;background:none;border:0;color:#9a9a9a;font-size:24px;line-height:1;padding:4px;cursor:pointer}
+  @keyframes mhp-spin{to{transform:rotate(360deg)}}
+  @media (max-width:720px){
+   .mh-player-on{padding-bottom:0}
+   .mhp{grid-template-columns:1fr;gap:8px;padding:10px 12px 12px}
+   .mhp:not(.mhp-open){display:none}
+   .mhp-close{display:block}
+   .mhp-side{display:none}
+   .mhp-disc{display:block}
+   .mh-player-expanded{padding-bottom:170px}
+   .mh-player-expanded .mhp-disc{display:none}
+  }
  `;
  document.head.append(style);
 
@@ -60,6 +77,7 @@
  root.setAttribute("role", "region");
  root.setAttribute("aria-label", "Song player");
  root.innerHTML = `
+  <button class="mhp-close" data-act="close" aria-label="Minimise player">⌄</button>
   <div class="mhp-track">
    <img class="mhp-cover" alt="" hidden>
    <div style="min-width:0"><strong class="mhp-title"></strong><span class="mhp-artist"></span></div>
@@ -83,6 +101,22 @@
    <input class="mhp-vol" type="range" min="0" max="1" step="0.01" aria-label="Volume">
   </div>`;
  document.body.append(root);
+
+ const disc = document.createElement("button");
+ disc.type = "button";
+ disc.className = "mhp-disc";
+ disc.hidden = true;
+ disc.setAttribute("aria-label", "Open song player");
+ disc.setAttribute("aria-expanded", "false");
+ disc.innerHTML = '<img alt="" hidden>';
+ document.body.append(disc);
+
+ function setExpanded(open) {
+  root.classList.toggle("mhp-open", open);
+  document.body.classList.toggle("mh-player-expanded", open);
+  disc.setAttribute("aria-expanded", String(open));
+ }
+ disc.addEventListener("click", () => setExpanded(!root.classList.contains("mhp-open")));
 
  const $ = selector => root.querySelector(selector);
  const audio = new Audio();
@@ -122,8 +156,18 @@
  function render() {
   const song = state.song;
   root.hidden = !song;
+  disc.hidden = !song;
   document.body.classList.toggle("mh-player-on", !!song);
-  if (!song) return;
+  if (!song) { setExpanded(false); return; }
+  const discCover = disc.querySelector("img");
+  const playingNow = !audio.paused;
+  disc.classList.toggle("is-playing", playingNow);
+  disc.classList.toggle("no-cover", !song.coverKey);
+  discCover.hidden = !song.coverKey;
+  if (song.coverKey && discCover.dataset.id !== song.id) {
+   discCover.dataset.id = song.id;
+   discCover.src = fileUrl(song, true);
+  }
   $(".mhp-title").textContent = song.title || "";
   $(".mhp-artist").textContent = song.artist || "";
   const toggle = $('[data-act="toggle"]');
@@ -193,6 +237,7 @@
   if (!button) return;
   const act = button.dataset.act;
   if (act === "toggle") toggle();
+  if (act === "close") setExpanded(false);
   if (act === "prev") { if (audio.currentTime > 3) audio.currentTime = 0; else step(-1); }
   if (act === "next") step(1);
   if (act === "shuffle") { state.shuffle = !state.shuffle; render(); persist(); }
