@@ -35,6 +35,21 @@
   .ep-kicker{margin:0;color:#8ea0c8;letter-spacing:.12em;font-size:12px}
   .ep-note{margin:0;color:#b9c3d9;font-size:14px}
   .ep-close{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .ep-big{position:relative;display:block;width:min(300px,80vw);height:auto;margin:8px auto 0;overflow:visible;opacity:0}
+  .ep-big .ep-bigglow,.ep-big .ep-dome,.ep-big .ep-rings,.ep-big .ep-emblem{transform-box:view-box}
+  .ep-big .ep-bigglow{transform-origin:150px 125px;transform:scale(.6);opacity:0;transition:transform .8s ease-out,opacity .8s}
+  .ep-big .ep-dome{transform-origin:150px 110px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .ep-big .ep-rings{transform-origin:150px 112px;opacity:0;transition:opacity .4s}
+  .ep-big .ep-emblem{transform-origin:238px 104px;transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+  .ep-big.pop{animation:ep-pop .5s ease-out both}
+  .ep-big.opening{opacity:1}
+  .ep-big.opening .ep-dome{transform:translateY(-16px) scaleY(1.06)}
+  .ep-big.opening .ep-bigglow{transform:scale(1.15);opacity:1}
+  .ep-big.opening .ep-rings{opacity:1;animation:ep-orbit 1.1s linear infinite}
+  .ep-big.settled .ep-dome{transform:translateY(-6px) scaleY(1.02)}
+  .ep-big.settled .ep-rings{opacity:0;animation:none}
+  .ep-big.settled .ep-emblem{transform:scale(1);opacity:1}
+  @keyframes ep-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
   .ep-stage{position:relative;height:270px;perspective:1000px;max-width:1100px;margin:8px auto 0}
   .ep-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
   .ep-card{position:absolute;left:-78px;top:-58px;width:156px;height:116px;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(200,60,255,.5);background:linear-gradient(160deg,#2b1236,#121a2e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;backface-visibility:hidden;font:inherit}
@@ -59,6 +74,26 @@
   + '<g class="yoyo-top"><path d="M8 15 A8 8 0 0 1 24 15 Z" fill="#e6262b"/><circle cx="12.5" cy="11.5" r="1.7" fill="#111"/><circle cx="19.5" cy="12.5" r="1.7" fill="#111"/></g>'
   + '<g class="yoyo-bottom"><path d="M8 15 A8 8 0 0 0 24 15 Z" fill="#e6262b"/><circle cx="15" cy="19" r="1.4" fill="#111"/></g></g>'
   + '<circle class="yoyo-core" cx="16" cy="15" r="2.6" fill="#d7ff5a"/></svg>';
+
+ const sparks = [];
+ for (let a = 0; a < 360; a += 40) sparks.push('<line x1="150" y1="62" x2="150" y2="50" transform="rotate(' + a + ' 150 112)" stroke="#ff7be8" stroke-width="3" stroke-linecap="round"/>');
+ const bigYoyo = '<svg class="ep-big" viewBox="0 0 300 190" aria-hidden="true">'
+  + '<defs><radialGradient id="epGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f0b8ff"/><stop offset=".45" stop-color="#b43cff" stop-opacity=".85"/><stop offset="1" stop-color="#b43cff" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="epCore" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f6ffc2"/><stop offset=".6" stop-color="#b7f03c"/><stop offset="1" stop-color="#4f8a14"/></radialGradient></defs>'
+  + '<ellipse class="ep-bigglow" cx="150" cy="125" rx="138" ry="54" fill="url(#epGlow)"/>'
+  + '<ellipse cx="150" cy="128" rx="112" ry="38" fill="#7a2bbf"/>'
+  + '<ellipse cx="150" cy="124" rx="116" ry="40" fill="none" stroke="#e6262b" stroke-width="5"/>'
+  + '<g class="ep-rings">' + sparks.join('')
+  + '<ellipse cx="150" cy="112" rx="118" ry="34" fill="none" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="6 5"/>'
+  + '<ellipse cx="150" cy="112" rx="92" ry="50" fill="none" stroke="#c83cff" stroke-width="1.5" stroke-dasharray="3 4"/>'
+  + '<circle cx="32" cy="112" r="10" fill="none" stroke="#ff7be8" stroke-width="2.2"/><circle cx="32" cy="112" r="3" fill="#d7ff5a"/>'
+  + '<circle cx="268" cy="112" r="9" fill="none" stroke="#ff7be8" stroke-width="2.2"/><circle cx="268" cy="112" r="3" fill="#d7ff5a"/>'
+  + '<circle cx="150" cy="70" r="8" fill="none" stroke="#ff7be8" stroke-width="2"/>'
+  + '<circle cx="150" cy="158" r="8" fill="none" stroke="#ff7be8" stroke-width="2"/></g>'
+  + '<g class="ep-dome"><path d="M36 112 C36 40 92 18 150 18 C208 18 264 40 264 112 C232 132 196 130 150 126 C104 130 68 132 36 112 Z" fill="#e6262b"/>'
+  + '<ellipse cx="95" cy="62" rx="12" ry="9" fill="#1a0a0a" transform="rotate(-15 95 62)"/><ellipse cx="150" cy="44" rx="12" ry="9" fill="#1a0a0a"/><ellipse cx="205" cy="62" rx="12" ry="9" fill="#1a0a0a" transform="rotate(15 205 62)"/><ellipse cx="120" cy="94" rx="11" ry="8" fill="#1a0a0a"/><ellipse cx="182" cy="96" rx="11" ry="8" fill="#1a0a0a"/></g>'
+  + '<g class="ep-emblem"><circle cx="238" cy="104" r="22" fill="none" stroke="#ff7be8" stroke-width="2"/><circle cx="238" cy="104" r="16" fill="url(#epCore)" stroke="#ff7be8" stroke-width="2"/><circle cx="234" cy="101" r="2.2" fill="#3d6b12"/><circle cx="242" cy="101" r="2.2" fill="#3d6b12"/><circle cx="238" cy="108" r="2.2" fill="#3d6b12"/></g>'
+  + '</svg>';
 
  function ensureData(callback) {
   if (Array.isArray(window.MH_EPISODES) && window.MH_EPISODES.length) return callback();
@@ -92,7 +127,7 @@
    overlay.setAttribute("role", "dialog");
    overlay.setAttribute("aria-label", "Pick an episode");
    overlay.innerHTML = '<div class="ep-head"><div><p class="ep-kicker">MIRACULOUSHUB</p><h2>Pick an episode</h2><p class="ep-note"></p></div><button class="ep-close" type="button" aria-label="Close">×</button></div>'
-    + '<div class="ep-stage"><div class="ep-ring"></div></div>'
+    + bigYoyo + '<div class="ep-stage"><div class="ep-ring"></div></div>'
     + '<div class="ep-actions"><button class="ep-more" type="button">Show all episodes</button></div>'
     + '<div class="ep-grid"></div>';
    overlay.querySelector(".ep-note").textContent = unseen.length
@@ -102,6 +137,7 @@
    const ring = overlay.querySelector(".ep-ring");
    const grid = overlay.querySelector(".ep-grid");
    const more = overlay.querySelector(".ep-more");
+   const big = overlay.querySelector(".ep-big");
 
    const onKey = event => { if (event.key === "Escape") close(); };
    const close = () => {
@@ -150,21 +186,27 @@
 
    document.body.append(overlay);
 
+   // The yo-yo pops in, opens with the rings orbiting, then settles with the green core showing.
+   big.classList.add("pop");
+   later(() => big.classList.add("opening"), 450);
+   later(() => big.classList.add("settled"), 1600);
+
    // Episode cards fly up out of the yo-yo.
-   const from = button.getBoundingClientRect();
-   const to = stage.getBoundingClientRect();
-   const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
-   const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
-   stage.animate(
-    [{ transform: "translate(" + dx + "px," + dy + "px) scale(.2)", opacity: 0 }, { transform: "none", opacity: 1 }],
-    { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }
-   );
+   later(() => {
+    const from = big.getBoundingClientRect();
+    const to = stage.getBoundingClientRect();
+    const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+    stage.animate(
+     [{ transform: "translateY(" + dy + "px) scale(.25)", opacity: 0 }, { transform: "none", opacity: 1 }],
+     { duration: 800, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }
+    );
+   }, 1600);
 
    // Then the reel spins and slows down until the picked card faces the viewer.
    later(() => {
     ring.style.transition = "transform 3200ms cubic-bezier(.12,.62,.14,1)";
     ring.style.transform = "rotateY(" + (-(target * step) - 3 * 360) + "deg)";
-   }, 700);
+   }, 2400);
 
    later(() => {
     busy = false;
@@ -172,7 +214,7 @@
     finished = true;
     onDone(true);
     later(() => go(pick), 900);
-   }, 3900);
+   }, 5600);
   });
  }
 
