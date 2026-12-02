@@ -57,6 +57,13 @@
   .mhp-disc.no-cover{background:radial-gradient(circle,#3a3a3a 0 28%,#111 30%)}
   .mhp-close{display:none;position:absolute;top:2px;right:8px;background:none;border:0;color:#9a9a9a;font-size:24px;line-height:1;padding:4px;cursor:pointer}
   @keyframes mhp-spin{to{transform:rotate(360deg)}}
+  :root.light .mhp{background:rgba(255,255,255,.96);color:#141825;box-shadow:0 -6px 24px rgba(70,80,110,.18)}
+  :root.light .mhp-title{color:#141825}
+  :root.light .mhp-artist,:root.light .mhp-time,:root.light .mhp-btn,:root.light .mhp-side,:root.light .mhp-close{color:#656c7d}
+  :root.light .mhp-btn:hover,:root.light .mhp-btn[aria-pressed="true"]{color:#141825}
+  :root.light .mhp-play{background:#2a2f3d;color:#fff}
+  :root.light .mhp-disc{background:#ffffff;border-color:rgba(35,43,67,.2)}
+  :root.light .mhp-seek,:root.light .mhp-vol{accent-color:#2a2f3d}
   @media (max-width:720px){
    .mh-player-on{padding-bottom:0}
    .mhp{grid-template-columns:1fr;gap:8px;padding:10px 12px 12px}

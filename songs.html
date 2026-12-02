@@ -68,7 +68,12 @@
 </aside>
 
 
-<style>.songs-page{padding-top:28px}.songs-hero h1{margin:4px 0 16px;font-size:clamp(30px,5vw,44px)}.song-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.song-card{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;border:1px solid rgba(140,170,255,.22);background:rgba(20,28,50,.55)}.song-card img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:0 0 auto}.song-card h2{margin:0 0 2px;font-size:18px}.song-card p{margin:0 0 8px;opacity:.75}.song-card audio{width:100%;max-width:100%}</style>
+<style>.songs-page{padding-top:28px}.songs-hero h1{margin:4px 0 16px;font-size:clamp(30px,5vw,44px)}.song-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.song-card{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;border:1px solid rgba(140,170,255,.22);background:rgba(20,28,50,.55)}.song-card img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:0 0 auto}.song-card h2{margin:0 0 2px;font-size:18px}.song-card p{margin:0 0 8px;opacity:.75}.song-card audio{width:100%;max-width:100%}
+ :root.light .song-card{background:rgba(255,255,255,.75);border-color:rgba(35,43,67,.14)}
+ :root.light .song-card p{color:#656c7d}
+ :root.light .songs-hero h1{color:#141825}
+ :root.light #songsStatus{color:#656c7d}
+</style>
 <main class="container songs-page"><section class="songs-hero"><p class="kicker">MIRACULOUSHUB MUSIC</p><h1>Songs</h1></section><p id="songsStatus" role="status">Loading songs…</p><div id="songList" class="song-list"></div></main>
 <footer class="footer">
   <div>

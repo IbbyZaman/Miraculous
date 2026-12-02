@@ -72,6 +72,15 @@
   .ep-grid.open{display:grid}
   .ep-tile{text-align:left;border:1px solid rgba(140,170,255,.25);background:#131a2c;color:#fff;border-radius:12px;padding:14px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font:inherit}
   .ep-tile.seen{opacity:.45}
+  :root.light .ep-picker{background:rgba(238,242,248,.96);color:#141825}
+  :root.light .ep-kicker,:root.light .ep-note,:root.light .ep-card .ep-code,:root.light .ep-tile .ep-code{color:#0f7f7a}
+  :root.light .ep-note{color:#656c7d}
+  :root.light .ep-close,:root.light .ep-more{color:#141825;border-color:rgba(35,43,67,.22)}
+  :root.light .ep-card{background:linear-gradient(160deg,#ffffff,#e4f7f4);color:#0c2a2a;border-color:rgba(20,150,140,.45);box-shadow:0 10px 30px rgba(70,80,110,.15)}
+  :root.light .ep-card.landed{border-color:#0f9e90;box-shadow:0 0 0 3px rgba(15,158,144,.25),0 0 24px rgba(15,158,144,.35)}
+  :root.light .ep-tile{background:#ffffff;color:#141825;border-color:rgba(35,43,67,.14)}
+  :root.light .ep-orb-in{background:linear-gradient(160deg,#ffffff,#e4f7f4) center/cover;color:#0c2a2a}
+  :root.light .ep-orb-code{color:#0f7f7a}
  `;
  document.head.append(style);
 
