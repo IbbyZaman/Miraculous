@@ -37,10 +37,10 @@
   .ep-close{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;cursor:pointer;flex:0 0 auto}
   .ep-big{position:relative;display:block;width:min(300px,80vw);height:auto;margin:8px auto 0;overflow:visible;opacity:0}
   .ep-big .ep-bigglow,.ep-big .ep-dome,.ep-big .ep-rings,.ep-big .ep-emblem{transform-box:view-box}
-  .ep-big .ep-bigglow{transform-origin:150px 125px;transform:scale(.6);opacity:0;transition:transform .8s ease-out,opacity .8s}
-  .ep-big .ep-dome{transform-origin:150px 110px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-  .ep-big .ep-rings{transform-origin:150px 112px;opacity:0;transition:opacity .4s}
-  .ep-big .ep-emblem{transform-origin:238px 104px;transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+  .ep-big .ep-bigglow{transform-origin:150px 130px;transform:scale(.6);opacity:0;transition:transform .8s ease-out,opacity .8s}
+  .ep-big .ep-dome{transform-origin:150px 100px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .ep-big .ep-rings{transform-origin:150px 118px;opacity:0;transition:opacity .4s}
+  .ep-big .ep-emblem{transform-origin:222px 122px;transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .4s}
   .ep-big.pop{animation:ep-pop .5s ease-out both}
   .ep-big.opening{opacity:1}
   .ep-big.opening .ep-dome{transform:translateY(-16px) scaleY(1.06)}
@@ -77,37 +77,37 @@
 
  const sparks = [];
  for (let a = 0; a < 360; a += 40) sparks.push('<line x1="150" y1="62" x2="150" y2="50" transform="rotate(' + a + ' 150 112)" stroke="#ff7be8" stroke-width="3" stroke-linecap="round"/>');
- const bigYoyo = '<svg class="ep-big" viewBox="0 0 300 190" aria-hidden="true">'
+ const bigYoyo = '<svg class="ep-big" viewBox="0 0 300 200" aria-hidden="true">'
   + '<defs>'
-  + '<radialGradient id="epGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f3c6ff"/><stop offset=".4" stop-color="#b43cff" stop-opacity=".8"/><stop offset="1" stop-color="#b43cff" stop-opacity="0"/></radialGradient>'
-  + '<radialGradient id="epPurple" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d27bff"/><stop offset=".55" stop-color="#6a20a8"/><stop offset="1" stop-color="#1d0633"/></radialGradient>'
-  + '<radialGradient id="epDome" cx="38%" cy="28%" r="78%"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".42" stop-color="#e6262b"/><stop offset="1" stop-color="#7d0c15"/></radialGradient>'
-  + '<radialGradient id="epSpot" cx="40%" cy="35%" r="60%"><stop offset="0" stop-color="#4a1212"/><stop offset="1" stop-color="#0a0303"/></radialGradient>'
+  + '<radialGradient id="epGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9a8ff"/><stop offset=".45" stop-color="#9a2fe0" stop-opacity=".7"/><stop offset="1" stop-color="#9a2fe0" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="epPurple" cx="50%" cy="35%" r="62%"><stop offset="0" stop-color="#c46dff"/><stop offset=".5" stop-color="#6a20a8"/><stop offset="1" stop-color="#22083a"/></radialGradient>'
+  + '<radialGradient id="epDome" cx="42%" cy="30%" r="72%"><stop offset="0" stop-color="#ff7a62"/><stop offset=".5" stop-color="#e6262b"/><stop offset="1" stop-color="#8a0d16"/></radialGradient>'
+  + '<radialGradient id="epSpot" cx="40%" cy="35%" r="60%"><stop offset="0" stop-color="#3a0c0c"/><stop offset="1" stop-color="#080202"/></radialGradient>'
   + '<radialGradient id="epCore" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fbffd6"/><stop offset=".55" stop-color="#c8ff4a"/><stop offset="1" stop-color="#4f8a14"/></radialGradient>'
-  + '<filter id="epBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-  + '<filter id="epSoft" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>'
+  + '<filter id="epBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+  + '<filter id="epSoft" x="-40%" y="-120%" width="180%" height="340%"><feGaussianBlur stdDeviation="6"/></filter>'
   + '</defs>'
-  + '<ellipse cx="150" cy="160" rx="118" ry="13" fill="#000" opacity=".55" filter="url(#epSoft)"/>'
-  + '<ellipse class="ep-bigglow" cx="150" cy="125" rx="138" ry="54" fill="url(#epGlow)"/>'
-  + '<ellipse cx="150" cy="128" rx="112" ry="38" fill="url(#epPurple)"/>'
-  + '<ellipse cx="150" cy="124" rx="116" ry="40" fill="none" stroke="#9c1420" stroke-width="5"/>'
+  + '<ellipse cx="150" cy="190" rx="118" ry="9" fill="#000" opacity=".6" filter="url(#epSoft)"/>'
+  + '<ellipse class="ep-bigglow" cx="150" cy="130" rx="150" ry="64" fill="url(#epGlow)"/>'
+  + '<ellipse cx="150" cy="140" rx="138" ry="50" fill="url(#epPurple)"/>'
+  + '<ellipse cx="150" cy="140" rx="138" ry="50" fill="none" stroke="#b3121d" stroke-width="6"/>'
   + '<g class="ep-rings" filter="url(#epBlur)">'
   + sparks.join('')
-  + '<ellipse cx="150" cy="112" rx="118" ry="34" fill="none" stroke="#ff4fd8" stroke-width="2.2" stroke-dasharray="6 5"/>'
-  + '<ellipse cx="150" cy="112" rx="92" ry="50" fill="none" stroke="#d64dff" stroke-width="1.5" stroke-dasharray="3 4"/>'
-  + '<circle cx="32" cy="112" r="10" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="32" cy="112" r="3" fill="#e7ff8a"/>'
-  + '<circle cx="268" cy="112" r="9" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="268" cy="112" r="3" fill="#e7ff8a"/>'
-  + '<circle cx="150" cy="70" r="8" fill="none" stroke="#ffa3f0" stroke-width="2"/>'
-  + '<circle cx="150" cy="158" r="8" fill="none" stroke="#ffa3f0" stroke-width="2"/></g>'
+  + '<ellipse cx="150" cy="118" rx="124" ry="38" fill="none" stroke="#ff4fd8" stroke-width="2.2" stroke-dasharray="6 5"/>'
+  + '<ellipse cx="150" cy="118" rx="96" ry="52" fill="none" stroke="#d64dff" stroke-width="1.5" stroke-dasharray="3 4"/>'
+  + '<circle cx="28" cy="118" r="9" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="28" cy="118" r="3" fill="#e7ff8a"/>'
+  + '<circle cx="272" cy="118" r="9" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="272" cy="118" r="3" fill="#e7ff8a"/>'
+  + '<circle cx="150" cy="66" r="8" fill="none" stroke="#ffa3f0" stroke-width="2"/></g>'
   + '<g class="ep-dome">'
-  + '<path d="M36 112 C36 40 92 18 150 18 C208 18 264 40 264 112 C232 132 196 130 150 126 C104 130 68 132 36 112 Z" fill="url(#epDome)"/>'
-  + '<ellipse cx="118" cy="44" rx="46" ry="11" fill="#fff" opacity=".22" transform="rotate(-12 118 44)"/>'
-  + '<ellipse cx="95" cy="62" rx="12" ry="9" fill="url(#epSpot)" transform="rotate(-15 95 62)"/>'
-  + '<ellipse cx="150" cy="44" rx="12" ry="9" fill="url(#epSpot)"/>'
-  + '<ellipse cx="205" cy="62" rx="12" ry="9" fill="url(#epSpot)" transform="rotate(15 205 62)"/>'
-  + '<ellipse cx="120" cy="94" rx="11" ry="8" fill="url(#epSpot)"/>'
-  + '<ellipse cx="182" cy="96" rx="11" ry="8" fill="url(#epSpot)"/></g>'
-  + '<g class="ep-emblem" filter="url(#epBlur)"><circle cx="238" cy="104" r="22" fill="none" stroke="#ffa3f0" stroke-width="2"/><circle cx="238" cy="104" r="16" fill="url(#epCore)"/><circle cx="234" cy="101" r="2.2" fill="#2f5a0c"/><circle cx="242" cy="101" r="2.2" fill="#2f5a0c"/><circle cx="238" cy="108" r="2.2" fill="#2f5a0c"/></g>'
+  + '<ellipse cx="150" cy="98" rx="122" ry="66" fill="url(#epDome)"/>'
+  + '<ellipse cx="118" cy="56" rx="62" ry="14" fill="#fff" opacity=".22" transform="rotate(-10 118 56)"/>'
+  + '<ellipse cx="96" cy="66" rx="15" ry="12" fill="url(#epSpot)" transform="rotate(-12 96 66)"/>'
+  + '<ellipse cx="150" cy="52" rx="15" ry="12" fill="url(#epSpot)"/>'
+  + '<ellipse cx="206" cy="66" rx="15" ry="12" fill="url(#epSpot)" transform="rotate(12 206 66)"/>'
+  + '<ellipse cx="118" cy="106" rx="14" ry="11" fill="url(#epSpot)"/>'
+  + '<ellipse cx="182" cy="108" rx="14" ry="11" fill="url(#epSpot)"/>'
+  + '<ellipse cx="150" cy="138" rx="12" ry="9" fill="url(#epSpot)"/></g>'
+  + '<g class="ep-emblem" filter="url(#epBlur)"><circle cx="222" cy="122" r="22" fill="none" stroke="#ffa3f0" stroke-width="2"/><circle cx="222" cy="122" r="16" fill="url(#epCore)"/><circle cx="218" cy="119" r="2.2" fill="#2f5a0c"/><circle cx="226" cy="119" r="2.2" fill="#2f5a0c"/><circle cx="222" cy="126" r="2.2" fill="#2f5a0c"/></g>'
   + '</svg>';
 
  function ensureData(callback) {
