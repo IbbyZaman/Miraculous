@@ -35,7 +35,16 @@
   .ep-kicker{margin:0;color:#8ea0c8;letter-spacing:.12em;font-size:12px}
   .ep-note{margin:0;color:#b9c3d9;font-size:14px}
   .ep-close{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1;cursor:pointer;flex:0 0 auto}
-  .ep-big{position:relative;display:block;width:min(300px,80vw);height:auto;margin:8px auto 0;overflow:visible;opacity:0}
+  .ep-bigwrap{position:relative;width:min(300px,80vw);margin:8px auto 0}
+  .ep-big{position:relative;display:block;width:100%;height:auto;overflow:visible;opacity:0}
+  .ep-track{position:absolute;left:50%;top:59%;width:0;height:0;opacity:0;transition:opacity .3s;animation:ep-orbit 7s linear infinite}
+  .ep-big.opening ~ .ep-track{opacity:1}
+  .ep-big.settled ~ .ep-track{opacity:0;transition:opacity .5s}
+  .ep-orb{position:absolute;left:-36px;top:-25px;width:72px;height:50px}
+  .ep-orb-in{width:100%;height:100%;box-sizing:border-box;border-radius:8px;border:1.5px solid #ff7be8;background:linear-gradient(160deg,#3b1450,#131a2c) center/cover;color:#fff;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 0 12px rgba(200,60,255,.7);animation:ep-orbit-rev 7s linear infinite}
+  .ep-orb-code{font-size:9px;color:#f0c8ff;letter-spacing:.05em}
+  .ep-orb-in b{font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes ep-orbit-rev{to{transform:rotate(-360deg)}}
   .ep-big .ep-bigglow,.ep-big .ep-dome,.ep-big .ep-rings,.ep-big .ep-emblem{transform-box:view-box}
   .ep-big .ep-bigglow{transform-origin:150px 130px;transform:scale(.6);opacity:0;transition:transform .8s ease-out,opacity .8s}
   .ep-big .ep-dome{transform-origin:150px 100px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -95,9 +104,9 @@
   + sparks.join('')
   + '<ellipse cx="150" cy="118" rx="124" ry="38" fill="none" stroke="#ff4fd8" stroke-width="2.2" stroke-dasharray="6 5"/>'
   + '<ellipse cx="150" cy="118" rx="96" ry="52" fill="none" stroke="#d64dff" stroke-width="1.5" stroke-dasharray="3 4"/>'
-  + '<circle cx="28" cy="118" r="9" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="28" cy="118" r="3" fill="#e7ff8a"/>'
-  + '<circle cx="272" cy="118" r="9" fill="none" stroke="#ffa3f0" stroke-width="2.2"/><circle cx="272" cy="118" r="3" fill="#e7ff8a"/>'
-  + '<circle cx="150" cy="66" r="8" fill="none" stroke="#ffa3f0" stroke-width="2"/></g>'
+  + ''
+  + ''
+  + '</g>'
   + '<g class="ep-dome">'
   + '<ellipse cx="150" cy="98" rx="122" ry="66" fill="url(#epDome)"/>'
   + '<ellipse cx="118" cy="56" rx="62" ry="14" fill="#fff" opacity=".22" transform="rotate(-10 118 56)"/>'
@@ -142,7 +151,8 @@
    overlay.setAttribute("role", "dialog");
    overlay.setAttribute("aria-label", "Pick an episode");
    overlay.innerHTML = '<div class="ep-head"><div><p class="ep-kicker">MIRACULOUSHUB</p><h2>Pick an episode</h2><p class="ep-note"></p></div><button class="ep-close" type="button" aria-label="Close">×</button></div>'
-    + bigYoyo + '<div class="ep-stage"><div class="ep-ring"></div></div>'
+    + '<div class="ep-bigwrap">' + bigYoyo + '<div class="ep-track"></div></div>'
+    + '<div class="ep-stage"><div class="ep-ring"></div></div>'
     + '<div class="ep-actions"><button class="ep-more" type="button">Show all episodes</button></div>'
     + '<div class="ep-grid"></div>';
    overlay.querySelector(".ep-note").textContent = unseen.length
@@ -153,6 +163,7 @@
    const grid = overlay.querySelector(".ep-grid");
    const more = overlay.querySelector(".ep-more");
    const big = overlay.querySelector(".ep-big");
+   const track = overlay.querySelector(".ep-track");
 
    const onKey = event => { if (event.key === "Escape") close(); };
    const close = () => {
@@ -191,6 +202,26 @@
     card.style.transform = "rotateY(" + (i * step) + "deg) translateZ(" + radius + "px)";
     ring.append(card);
     return card;
+   });
+
+   reelEpisodes.slice(0, 6).forEach((episode, i) => {
+    const a = i * 60;
+    const orb = document.createElement("div");
+    orb.className = "ep-orb";
+    orb.style.transform = "rotate(" + a + "deg) translateX(118px) rotate(-" + a + "deg)";
+    const inner = document.createElement("div");
+    inner.className = "ep-orb-in";
+    if (episode.thumbnail && /^https:\/\//.test(episode.thumbnail)) {
+     inner.style.backgroundImage = 'linear-gradient(rgba(10,6,20,.3),rgba(10,6,20,.8)),url("' + episode.thumbnail + '")';
+    }
+    const code = document.createElement("span");
+    code.className = "ep-orb-code";
+    code.textContent = "S" + pad(episode.season) + "E" + pad(episode.episode);
+    const name = document.createElement("b");
+    name.textContent = episode.title || "";
+    inner.append(code, name);
+    orb.append(inner);
+    track.append(orb);
    });
 
    episodes.forEach(episode => grid.append(cardFor(episode, "ep-tile")));
