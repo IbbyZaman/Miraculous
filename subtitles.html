@@ -20,6 +20,12 @@
   .subs-status{margin-top:16px;font-size:14px;line-height:1.5;min-height:1.5em}
   .subs-status.ok{color:#7ee2b8}
   .subs-status.bad{color:#ff8a8a}
+  .subs-progress{margin-top:18px}
+  .subs-progress[hidden]{display:none}
+  .subs-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .subs-bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1fb3a6,#b9832a);transition:width .6s ease}
+  .subs-bar-row{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;opacity:.85}
+  .subs-steps{margin-top:6px;font-size:12px;opacity:.6}
   .subs-hint{margin-top:18px;font-size:12px;opacity:.6;line-height:1.5}
   .subs-hint code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
 </style>
@@ -36,6 +42,11 @@
       <input id="subsPassword" type="password" required autocomplete="current-password">
       <button id="subsGo" type="submit">Generate subtitles</button>
     </form>
+    <div id="subsProgress" class="subs-progress" hidden>
+      <div class="subs-bar" role="progressbar" aria-label="Caption progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="subsBar" class="subs-bar-fill"></div></div>
+      <div class="subs-bar-row"><span id="subsStep">Starting…</span><span id="subsPct">0%</span></div>
+      <div id="subsElapsed" class="subs-steps"></div>
+    </div>
     <p id="subsStatus" class="subs-status" role="status" aria-live="polite"></p>
     <p class="subs-hint">Examples: <code>season-6/s06e01.mp4</code>, <code>anime/black-clover/e001.mp4</code>, <code>specials/london.mp4</code>. The password is not saved.</p>
   </div>
@@ -66,26 +77,54 @@
 
   function stop(){if(timer){clearTimeout(timer);timer=null}}
 
+  var box=document.getElementById('subsProgress'),
+      bar=document.getElementById('subsBar'),
+      pct=document.getElementById('subsPct'),
+      step=document.getElementById('subsStep'),
+      elapsed=document.getElementById('subsElapsed'),
+      track=box.querySelector('.subs-bar');
+
+  function show(percent,label,kind){
+    box.hidden=false;
+    var p=Math.max(0,Math.min(100,Math.round(percent)));
+    bar.style.width=p+'%';track.setAttribute('aria-valuenow',String(p));
+    pct.textContent=p+'%';step.textContent=label;
+    bar.style.background=kind==='bad'?'#ff8a8a':'';
+  }
+
+  function clock(started){
+    var s=Math.floor((Date.now()-started)/1000),m=Math.floor(s/60);
+    return m+'m '+(s%60)+'s elapsed';
+  }
+
   async function poll(id,videoKey,started,attempts){
     try{
       var r=await fetch(worker+'/subtitle-job?id='+encodeURIComponent(id)+'&key='+encodeURIComponent(videoKey),{
         headers:{'X-Upload-Password':pass.value}
       });
       var d={};try{d=await r.json()}catch(_){}
-      if(!r.ok){say(d.error||('Progress check failed (HTTP '+r.status+').'),'bad');go.disabled=false;return}
-      var mins=Math.floor((Date.now()-started)/60000);
+      if(!r.ok){show(0,'Progress check failed',"bad");say(d.error||('Progress check failed (HTTP '+r.status+').'),'bad');go.disabled=false;return}
+      var pg=d.progress||{};
+      elapsed.textContent=clock(started);
+
       if(d.captionsReady&&d.status!=='errored'){
-        say(videoKey+': captions are ready. Refresh the watch page and press CC.','ok');go.disabled=false;return;
+        show(100,'Captions are ready',"ok");
+        say(videoKey+': refresh the watch page and press CC.','ok');go.disabled=false;return;
       }
-      if(d.status==='errored'){say(videoKey+': failed'+(d.error?' — '+d.error:'.'),'bad');go.disabled=false;return}
-      if(d.status==='complete'&&!d.captionsReady){say(videoKey+': finished but no caption file was found.','bad');go.disabled=false;return}
-      if(d.status==='terminated'){say(videoKey+': stopped.','bad');go.disabled=false;return}
-      say(videoKey+': '+(labels[d.status]||d.status)+' ('+mins+' min so far). This page updates itself.','');
-      if(attempts>=240){say(videoKey+': still running after 20 minutes. Check again later.','');go.disabled=false;return}
-      timer=setTimeout(function(){poll(id,videoKey,started,attempts+1)},5000);
+      if(d.status==='errored'||pg.state==='errored'){
+        show(pg.percent||0,'Failed',"bad");say(videoKey+': failed'+((d.error||pg.error)?' — '+(d.error||pg.error):'.'),'bad');go.disabled=false;return;
+      }
+      if(d.status==='complete'&&!d.captionsReady){show(100,'Finished, but no caption file was found',"bad");say(videoKey+': check the uploader logs.','bad');go.disabled=false;return}
+      if(d.status==='terminated'){show(pg.percent||0,'Stopped',"bad");say(videoKey+': stopped.','bad');go.disabled=false;return}
+
+      var label=pg.label||labels[d.status]||d.status;
+      show(pg.percent!=null?pg.percent:(d.status==='queued'?0:5),label,'');
+      say(videoKey+': this page updates itself every 2 seconds.','');
+      if(attempts>=600){say(videoKey+': still running after 20 minutes. Check again later.','');go.disabled=false;return}
+      timer=setTimeout(function(){poll(id,videoKey,started,attempts+1)},2000);
     }catch(err){
-      say('Lost contact with the uploader while checking progress. Try again in a moment.','bad');
-      go.disabled=false;
+      say('Lost contact with the uploader while checking progress. Trying again…','bad');
+      timer=setTimeout(function(){poll(id,videoKey,started,attempts+1)},4000);
     }
   }
 
@@ -94,7 +133,7 @@
     stop();
     var videoKey=key.value.trim().replace(/^\/+/,'');
     if(!/\.mp4$/i.test(videoKey)){say('The key must end in .mp4.','bad');return}
-    go.disabled=true;say('Starting…');
+    go.disabled=true;say('Starting…');show(0,'Starting…','');elapsed.textContent='';
     try{
       var r=await fetch(worker+'/subtitle-job?key='+encodeURIComponent(videoKey),{
         method:'POST',

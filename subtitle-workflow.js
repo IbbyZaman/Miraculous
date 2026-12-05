@@ -4,6 +4,9 @@ function subtitleKey(videoKey){
   if(!/\.mp4$/i.test(videoKey))throw new Error("Expected an MP4 R2 key");
   return `subtitles/${videoKey.replace(/\.mp4$/i,".en.vtt")}`;
 }
+function progressKey(videoKey){
+  return "subtitles/progress/"+videoKey.replace(/\.mp4$/i,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".json";
+}
 function statusOf(captions,language){
   const list=Array.isArray(captions)?captions:[captions].filter(Boolean);
   return list.find(x=>x&&x.language===language)||null;
@@ -37,12 +40,17 @@ export class AutoSubtitleWorkflow extends WorkflowEntrypoint {
     const key=String(event.payload?.key||""),videoPath=String(event.payload?.videoPath||""),language=String(event.payload?.language||"en");
     if(!/\.mp4$/i.test(key)||!videoPath.startsWith("/video/"))throw new Error("Invalid auto subtitle job");
     const outKey=subtitleKey(key);
+    const pkey=progressKey(key);
+    const report=(name,label,percent,state)=>step.do(`progress ${name}`,()=>this.env.VIDEOS.put(pkey,JSON.stringify({label,percent,state,updated:new Date().toISOString()}),{httpMetadata:{contentType:"application/json"}}));
+
+    await report("start","Checking the video",3,"running");
     const existing=await step.do("check existing subtitles",()=>this.env.VIDEOS.head(outKey));
-    if(existing)return {success:true,key,outKey,alreadyExisted:true};
+    if(existing){await report("done-existing","Captions already exist",100,"complete");return {success:true,key,outKey,alreadyExisted:true}}
 
     const sourceUrl=await step.do("create temporary signed source URL",()=>signedSourceUrl(this.env,videoPath));
     let streamId=null;
     try{
+      await report("copy","Making a temporary copy for captioning",8,"running");
       streamId=await step.do("copy R2 video into temporary Stream job",async()=>{
         const video=await this.env.STREAM.upload(sourceUrl,{meta:{source:"miraculoushub-auto-subtitles",r2Key:key},requireSignedURLs:true});
         if(!video?.uid)throw new Error("Stream did not return a video id");
@@ -54,10 +62,12 @@ export class AutoSubtitleWorkflow extends WorkflowEntrypoint {
         const details=await step.do(`check temporary video ${i+1}`,()=>this.env.STREAM.video(streamId).details());
         if(details?.readyToStream){ready=true;break}
         if(details?.status?.state==="error")throw new Error(details.status.errorReasonText||"Temporary Stream encoding failed");
+        await report(`encode-${i+1}`,"Processing the copy",Math.min(35,10+i),"running");
         await step.sleep(`wait for temporary video ${i+1}`,"15 seconds");
       }
       if(!ready)throw new Error("Temporary Stream copy did not become ready in time");
 
+      await report("captions-start","Generating English captions",40,"running");
       await step.do("start English AI captions",()=>this.env.STREAM.video(streamId).captions.generate(language));
       let captionReady=false;
       for(let i=0;i<120;i++){
@@ -65,16 +75,20 @@ export class AutoSubtitleWorkflow extends WorkflowEntrypoint {
         const cap=statusOf(captions,language);
         if(cap?.status==="ready"){captionReady=true;break}
         if(cap?.status==="error")throw new Error("Cloudflare Stream auto captions failed");
+        await report(`caption-${i+1}`,"Writing captions",Math.min(90,40+Math.round(i*0.5)),"running");
         await step.sleep(`wait for captions ${i+1}`,"15 seconds");
       }
       if(!captionReady)throw new Error("Auto captions did not become ready in time");
 
+      await report("download","Downloading captions",93,"running");
       const vtt=await step.do("download generated WebVTT",()=>fetchVtt(this.env,streamId,language));
       await step.do("save WebVTT beside R2 media",()=>this.env.VIDEOS.put(outKey,vtt,{httpMetadata:{contentType:"text/vtt; charset=utf-8"},customMetadata:{generated:"cloudflare-stream-ai",language}}));
       await step.do("delete temporary Stream video",()=>this.env.STREAM.video(streamId).delete());
+      await report("done","Finished",100,"complete");
       return {success:true,key,outKey};
     }catch(error){
       if(streamId){try{await step.do("clean up failed temporary Stream video",()=>this.env.STREAM.video(streamId).delete())}catch{}}
+      await step.do("report failure",()=>this.env.VIDEOS.put(pkey,JSON.stringify({label:"Failed",percent:0,state:"errored",error:String(error?.message||error).slice(0,300),updated:new Date().toISOString()}),{httpMetadata:{contentType:"application/json"}})).catch(()=>{});
       throw error;
     }
   }
