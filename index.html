@@ -203,7 +203,7 @@
 <script>
 (async()=>{await window.MH_CATALOG_READY;
 
-const latest=MH_EPISODES.slice().sort((a,b)=>b.season-a.season||b.episode-a.episode).slice(0,6);
+const latest=MH_EPISODES.slice().sort((a,b)=>b.season-a.season||b.episode-a.episode).slice(0,3);
 document.querySelector("#latestGrid").innerHTML=latest.map(e=>`
   <a class="card" href="watch.html?season=${e.season}&episode=${e.episode}">
     <div class="art ${e.thumbnail?'has-thumb':''}">
