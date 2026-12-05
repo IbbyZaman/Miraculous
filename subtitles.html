@@ -50,10 +50,48 @@
       status=document.getElementById('subsStatus'),
       worker=(window.MH_SITE_CONFIG&&window.MH_SITE_CONFIG.uploaderWorker)||'https://upload.miraculoushub.co.uk';
 
+  var labels={
+    queued:'Queued · waiting to start',
+    waiting:'Waiting · preparing the copy',
+    running:'Working · generating captions',
+    paused:'Paused',
+    complete:'Finished',
+    errored:'Failed',
+    terminated:'Stopped',
+    unknown:'Checking…'
+  };
+  var timer=null;
+
   function say(text,kind){status.textContent=text;status.className='subs-status'+(kind?' '+kind:'')}
+
+  function stop(){if(timer){clearTimeout(timer);timer=null}}
+
+  async function poll(id,videoKey,started,attempts){
+    try{
+      var r=await fetch(worker+'/subtitle-job?id='+encodeURIComponent(id)+'&key='+encodeURIComponent(videoKey),{
+        headers:{'X-Upload-Password':pass.value}
+      });
+      var d={};try{d=await r.json()}catch(_){}
+      if(!r.ok){say(d.error||('Progress check failed (HTTP '+r.status+').'),'bad');go.disabled=false;return}
+      var mins=Math.floor((Date.now()-started)/60000);
+      if(d.captionsReady&&d.status!=='errored'){
+        say(videoKey+': captions are ready. Refresh the watch page and press CC.','ok');go.disabled=false;return;
+      }
+      if(d.status==='errored'){say(videoKey+': failed'+(d.error?' — '+d.error:'.'),'bad');go.disabled=false;return}
+      if(d.status==='complete'&&!d.captionsReady){say(videoKey+': finished but no caption file was found.','bad');go.disabled=false;return}
+      if(d.status==='terminated'){say(videoKey+': stopped.','bad');go.disabled=false;return}
+      say(videoKey+': '+(labels[d.status]||d.status)+' ('+mins+' min so far). This page updates itself.','');
+      if(attempts>=240){say(videoKey+': still running after 20 minutes. Check again later.','');go.disabled=false;return}
+      timer=setTimeout(function(){poll(id,videoKey,started,attempts+1)},5000);
+    }catch(err){
+      say('Lost contact with the uploader while checking progress. Try again in a moment.','bad');
+      go.disabled=false;
+    }
+  }
 
   form.addEventListener('submit',async function(e){
     e.preventDefault();
+    stop();
     var videoKey=key.value.trim().replace(/^\/+/,'');
     if(!/\.mp4$/i.test(videoKey)){say('The key must end in .mp4.','bad');return}
     go.disabled=true;say('Starting…');
@@ -63,11 +101,11 @@
         headers:{'X-Upload-Password':pass.value}
       });
       var data={};try{data=await r.json()}catch(_){}
-      if(!r.ok){say(data.error||('Could not start (HTTP '+r.status+').'),'bad');return}
-      say('Started for '+videoKey+'. Captions usually appear within a few minutes. Job '+(data.subtitleWorkflowId||'queued')+'.','ok');
+      if(!r.ok){say(data.error||('Could not start (HTTP '+r.status+').'),'bad');go.disabled=false;return}
+      if(!data.subtitleWorkflowId){say('Started, but no job id came back.','bad');go.disabled=false;return}
+      poll(data.subtitleWorkflowId,videoKey,Date.now(),0);
     }catch(err){
       say('Could not reach the uploader. Check your connection and try again.','bad');
-    }finally{
       go.disabled=false;
     }
   });
