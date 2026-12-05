@@ -1,0 +1,44 @@
+/* Christmas dress-up for the whole site. Loaded after styles.css and light-theme.css,
+   so it only adds to them: a festive glow behind the page, gold edges on title cards,
+   and a red and green hover glow. Light mode gets a softer version. */
+
+:root{
+  --xmas-gold:#ffd27a;
+  --xmas-red:#e0384f;
+  --xmas-green:#1f9d6b;
+}
+
+/* Background: deep pine and berry glow behind everything */
+body{
+  background:
+    radial-gradient(1100px 620px at 8% -8%,rgba(31,157,107,.20),transparent 60%),
+    radial-gradient(900px 560px at 100% 8%,rgba(224,56,79,.16),transparent 60%),
+    radial-gradient(1000px 620px at 50% 120%,rgba(31,157,107,.12),transparent 65%),
+    var(--bg, #07070b);
+  background-attachment:fixed;
+}
+
+/* Title cards: gold edge, red and green glow on hover */
+.card{
+  border-color:rgba(255,210,122,.22)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,210,122,.08),0 10px 26px rgba(0,0,0,.28);
+}
+.card:hover{
+  border-color:rgba(255,210,122,.55)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,210,122,.18),0 14px 34px rgba(224,56,79,.22),0 0 0 1px rgba(31,157,107,.18);
+}
+
+/* Small festive accents on kickers and section titles */
+.kicker,.eyebrow,.section-kicker{color:var(--xmas-gold)!important}
+.fresh,.fresh-label{color:var(--xmas-gold)}
+
+/* Light mode: softer glow, same gold edges */
+:root.light body{
+  background:
+    radial-gradient(1100px 620px at 8% -8%,rgba(31,157,107,.12),transparent 60%),
+    radial-gradient(900px 560px at 100% 8%,rgba(224,56,79,.10),transparent 60%),
+    #f7f5f0;
+}
+:root.light .card{border-color:rgba(176,120,30,.35)!important}
+:root.light .card:hover{border-color:rgba(176,120,30,.7)!important;box-shadow:0 14px 30px rgba(224,56,79,.14)}
+:root.light .kicker,:root.light .eyebrow,:root.light .section-kicker{color:#a8741b!important}
