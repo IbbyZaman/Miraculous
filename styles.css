@@ -250,8 +250,9 @@ html.mh-fallback-leave[data-glide="back"] body{
     linear-gradient(135deg,rgba(255,47,104,.17),rgba(157,92,255,.12));
   border:1px solid rgba(255,255,255,.1);
   box-shadow:0 7px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12);
-  transition:transform .42s var(--ease-spring),width .42s var(--ease-spring);
+  transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1);
   will-change:transform,width;
+  backface-visibility:hidden;
 }
 .nav a{
   min-height:38px;
