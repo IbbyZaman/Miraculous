@@ -24,11 +24,24 @@
    const play = document.createElement("button");
    play.type = "button"; play.className = "song-play"; play.textContent = "▶ Play";
    play.addEventListener("click", () => window.MHPlayer.play(song, songs));
+  card.dataset.song = song.id;
    info.append(title, artist, play);
    card.append(info);
    list.append(card);
+  showNowPlaying(window.MHPlayer && window.MHPlayer.status ? window.MHPlayer.status() : {});
   }
  } catch (error) {
   status.textContent = "Songs could not be loaded right now.";
  }
 })();
+
+function showNowPlaying(d) {
+  document.querySelectorAll(".song-card").forEach(card => {
+   const on = !!d.id && card.dataset.song === d.id;
+   card.classList.toggle("is-current", on);
+   const button = card.querySelector(".song-play");
+   if (button) button.textContent = on && d.playing ? "♪ Playing now" : "▶ Play";
+  });
+}
+document.addEventListener("mhp-change", event => showNowPlaying(event.detail || {}));
+if (window.MHPlayer && window.MHPlayer.status) showNowPlaying(window.MHPlayer.status());

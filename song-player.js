@@ -55,7 +55,7 @@
   .mhp-disc img[hidden]{display:none}
   .mhp-disc.is-playing img{animation-play-state:running}
   .mhp-disc.no-cover{background:radial-gradient(circle,#3a3a3a 0 28%,#111 30%)}
-  .mhp-close{display:none;position:absolute;top:2px;right:8px;background:none;border:0;color:#9a9a9a;font-size:24px;line-height:1;padding:4px;cursor:pointer}
+  .mhp-close{display:block;position:absolute;top:2px;right:8px;background:none;border:0;color:#9a9a9a;font-size:24px;line-height:1;padding:4px;cursor:pointer}
   @keyframes mhp-spin{to{transform:rotate(360deg)}}
   :root.light .mhp{background:rgba(255,255,255,.96);color:#141825;box-shadow:0 -6px 24px rgba(70,80,110,.18)}
   :root.light .mhp-title{color:#141825}
@@ -84,7 +84,7 @@
  root.setAttribute("role", "region");
  root.setAttribute("aria-label", "Song player");
  root.innerHTML = `
-  <button class="mhp-close" data-act="close" aria-label="Minimise player">⌄</button>
+  <button class="mhp-close" data-act="close" aria-label="Close player">✕</button>
   <div class="mhp-track">
    <img class="mhp-cover" alt="" hidden>
    <div style="min-width:0"><strong class="mhp-title"></strong><span class="mhp-artist"></span></div>
@@ -162,6 +162,7 @@
 
  function render() {
   const song = state.song;
+  document.dispatchEvent(new CustomEvent("mhp-change", { detail: { id: song ? song.id : null, playing: !audio.paused } }));
   root.hidden = !song;
   disc.hidden = !song;
   document.body.classList.toggle("mh-player-on", !!song);
@@ -239,12 +240,19 @@
   loadSong(state.queue[next], 0, true);
  }
 
+ function dismiss() {
+  audio.pause();
+  state.song = null;
+  persist();
+  render();
+ }
+
  root.addEventListener("click", event => {
   const button = event.target.closest("[data-act]");
   if (!button) return;
   const act = button.dataset.act;
   if (act === "toggle") toggle();
-  if (act === "close") setExpanded(false);
+  if (act === "close") { if (window.matchMedia("(max-width:720px)").matches) setExpanded(false); else dismiss(); }
   if (act === "prev") { if (audio.currentTime > 3) audio.currentTime = 0; else step(-1); }
   if (act === "next") step(1);
   if (act === "shuffle") { state.shuffle = !state.shuffle; render(); persist(); }
@@ -272,6 +280,7 @@
 
  window.MHPlayer = {
   play,
+  status() { return { id: state.song ? state.song.id : null, playing: !audio.paused }; },
   setQueue(queue) { state.queue = Array.isArray(queue) ? queue : []; persist(); }
  };
 
