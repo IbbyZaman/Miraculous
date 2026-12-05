@@ -76,3 +76,31 @@ body{background:transparent!important}
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
   pointer-events:none;
 }
+
+/* Countdown timers: festive frame, gold clock, a little snowflake, red and green edge */
+.custom-timer-card{
+  position:relative;
+  border:1px solid rgba(255,210,122,.5)!important;
+  background:
+    linear-gradient(180deg,rgba(31,157,107,.16),rgba(224,56,79,.08) 60%,transparent),
+    var(--card-bg, rgba(255,255,255,.04))!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,210,122,.12);
+  overflow:hidden;
+}
+.custom-timer-card::before{
+  content:"";
+  position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--xmas-red),var(--xmas-gold),var(--xmas-green),var(--xmas-gold),var(--xmas-red));
+}
+.custom-timer-card h3{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.custom-timer-card .s7-countdown{
+  color:var(--xmas-gold)!important;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 14px rgba(255,210,122,.35);
+}
+.custom-timer-card h3::before{content:"❄ ";color:var(--xmas-gold)}
+:root.light .custom-timer-card{
+  background:linear-gradient(180deg,rgba(31,157,107,.10),rgba(224,56,79,.05) 60%,transparent),#fffdf7!important;
+  border-color:rgba(176,120,30,.5)!important;
+}
+:root.light .custom-timer-card .s7-countdown{color:#a8741b!important;text-shadow:none}
