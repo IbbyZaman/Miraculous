@@ -104,3 +104,23 @@ body{background:transparent!important}
   border-color:rgba(176,120,30,.5)!important;
 }
 :root.light .custom-timer-card .s7-countdown{color:#a8741b!important;text-shadow:none}
+
+/* Watch page player: festive frame, gold progress and controls, a snowy glow */
+.player-stage{
+  border:1px solid rgba(255,210,122,.45);
+  box-shadow:0 0 0 1px rgba(31,157,107,.25),0 18px 44px rgba(0,0,0,.45),0 0 60px rgba(224,56,79,.12);
+}
+.player-bottom{
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,4,10,.78) 60%,rgba(4,18,12,.85))!important;
+  border-top:2px solid rgba(255,210,122,.35);
+}
+.player-title{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.player-title::before{content:"❄ ";color:var(--xmas-gold)}
+.player-time{color:var(--xmas-gold)!important;font-variant-numeric:tabular-nums}
+.pbtn{color:#fff}
+.pbtn:hover{color:var(--xmas-gold);background:rgba(255,210,122,.14)!important}
+.pbtn.wide.small{background:linear-gradient(120deg,#1fb3a6,#0d6f6a 55%,#b9832a)!important;color:#fff}
+.player-loading-ring{border-top-color:var(--xmas-gold)!important;border-right-color:var(--xmas-red)!important}
+.player-loading-text{color:var(--xmas-gold)}
+:root.light .player-bottom{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,248,235,.92) 60%)!important}
+:root.light .player-time{color:#a8741b!important}
