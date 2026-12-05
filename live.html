@@ -42,7 +42,7 @@ body{background:radial-gradient(ellipse at 50% 0%,rgba(167,46,255,.13),transpare
 @media(max-width:600px){.live-page{width:calc(100% - 24px);margin-top:32px}.player-shell{padding:7px;border-radius:19px}.player-topline{align-items:flex-start;flex-direction:column;padding:8px 7px 12px}.live-switcher{width:100%}.live-switcher button{flex:1;padding:11px 8px}.player-frame{aspect-ratio:16/10;border-radius:13px}.player-footer{align-items:flex-start;flex-direction:column;padding:13px 7px 7px}.live-action{width:100%}.live-hero p{font-size:14px}.live-help{line-height:1.5}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="christmas-theme.css?v=1"></head>
 <body>
 <header class="topbar">
  <a class="brand" href="index.html" aria-label="MiraculousHub home"><span class="brand-mark">M</span><span class="brand-text">MIRACULOUS<span>HUB</span></span></a>
@@ -147,5 +147,5 @@ if(episode){document.getElementById('liveDescription').textContent='Season 7 Epi
 startMainPlayback();
 window.addEventListener('pagehide',()=>{if(playback?.pc)playback.pc.close();});
 </script>
-</body>
+<script src="snow.js?v=4"></script></body>
 </html>
