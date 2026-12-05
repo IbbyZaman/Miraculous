@@ -54,3 +54,23 @@ body{
 :root.light .kicker,:root.light .eyebrow,:root.light .section-kicker,:root.light .fresh,:root.light .fresh-label{color:#a8741b!important}
 
 @media (prefers-reduced-motion: reduce){html::before{animation:none}}
+
+/* Episode cards: the bottom strip is wrapped like a present, with a gold ribbon and a bow */
+.episode-library-card .card-info{
+  background:
+    linear-gradient(90deg,transparent calc(50% - 5px),#ffd27a calc(50% - 5px),#ffd27a calc(50% + 5px),transparent calc(50% + 5px)),
+    linear-gradient(180deg,#d13a52,#8e1126)!important;
+  border-top:3px solid #ffd27a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.episode-library-card .card-info h3{color:#fff}
+.episode-library-card .card-info p{color:rgba(255,236,190,.95)!important}
+.episode-library-card .card-info::before{
+  content:"";
+  position:absolute;left:50%;top:-12px;width:34px;height:22px;transform:translateX(-50%);
+  background:
+    radial-gradient(circle at 30% 55%,#ffd27a 0 34%,transparent 37%),
+    radial-gradient(circle at 70% 55%,#ffd27a 0 34%,transparent 37%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  pointer-events:none;
+}
