@@ -50,7 +50,7 @@
     w=window.innerWidth;h=window.innerHeight;
     canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    var count=Math.round(Math.min(70,Math.max(22,w*h/22000)));
+    var count=Math.round(Math.min(120,Math.max(45,w*h/11000)));
     while(flakes.length<count)flakes.push(make(true));
     flakes.length=count;
   }
@@ -58,7 +58,7 @@
     return {
       x:Math.random()*w,
       y:anywhere?Math.random()*h:-30,
-      size:12+Math.random()*16,
+      size:16+Math.random()*18,
       sprite:Math.floor(Math.random()*sprites.length),
       angle:Math.random()*Math.PI*2,
       spin:(Math.random()-0.5)*0.9,

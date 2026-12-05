@@ -19,15 +19,17 @@ html::before{
 }
 @keyframes xmas-ribbon{to{background-position:200% 0}}
 
-/* Background: stronger pine and berry glow */
-body{
+/* Background: stronger pine and berry glow, painted on the page's outer layer
+   so the snow can sit between it and the content */
+html{
   background:
     radial-gradient(1100px 640px at 8% -8%,rgba(31,157,107,.34),transparent 62%),
     radial-gradient(900px 580px at 100% 8%,rgba(224,56,79,.28),transparent 62%),
     radial-gradient(1000px 640px at 50% 120%,rgba(31,157,107,.22),transparent 65%),
-    var(--bg, #07070b);
+    #07070b!important;
   background-attachment:fixed;
 }
+body{background:transparent!important}
 
 /* Title cards: clear gold edge, red and green glow on hover */
 .card{
@@ -43,11 +45,11 @@ body{
 .kicker,.eyebrow,.section-kicker,.fresh,.fresh-label{color:var(--xmas-gold)!important}
 
 /* Light mode: softer glow, same gold edges */
-:root.light body{
+:root.light html{
   background:
     radial-gradient(1100px 640px at 8% -8%,rgba(31,157,107,.18),transparent 62%),
     radial-gradient(900px 580px at 100% 8%,rgba(224,56,79,.14),transparent 62%),
-    #f7f5f0;
+    #f7f5f0!important;
 }
 :root.light .card{border-color:rgba(176,120,30,.55)!important}
 :root.light .card:hover{border-color:rgba(176,120,30,.85)!important;box-shadow:0 16px 36px rgba(224,56,79,.22)}
