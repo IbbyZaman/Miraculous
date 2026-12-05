@@ -9,10 +9,14 @@
 
   var canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
-  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
+  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;';
   document.body.appendChild(canvas);
   var ctx=canvas.getContext('2d');
   var w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2),flakes=[],sprites=[],raf=null,last=0;
+  var pointer={x:-9999,y:-9999,active:false},PUSH_RADIUS=110;
+  window.addEventListener('pointermove',function(e){pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true},{passive:true});
+  window.addEventListener('pointerleave',function(){pointer.active=false});
+  window.addEventListener('blur',function(){pointer.active=false});
 
   // Draw one crystal: six arms, each with two side branches, and a small centre.
   function crystal(variant){
@@ -58,9 +62,10 @@
       sprite:Math.floor(Math.random()*sprites.length),
       angle:Math.random()*Math.PI*2,
       spin:(Math.random()-0.5)*0.9,
-      vy:22+Math.random()*30,
+      fall:22+Math.random()*30,
       drift:Math.random()*Math.PI*2,
       sway:0.35+Math.random()*0.7,
+      vx:0,vy:0,
       alpha:0.55+Math.random()*0.4
     };
   }
@@ -71,8 +76,18 @@
       var f=flakes[i];
       f.drift+=dt*f.sway;
       f.angle+=dt*f.spin;
-      f.y+=f.vy*dt;
-      f.x+=Math.sin(f.drift)*16*dt;
+      // Mouse or finger nearby pushes the flake away; it then drifts back to falling.
+      if(pointer.active){
+        var dx=f.x-pointer.x,dy=f.y-pointer.y,d2=dx*dx+dy*dy;
+        if(d2<PUSH_RADIUS*PUSH_RADIUS&&d2>0.01){
+          var d=Math.sqrt(d2),force=(1-d/PUSH_RADIUS)*900;
+          f.vx+=dx/d*force*dt;f.vy+=dy/d*force*dt;
+        }
+      }
+      var damp=Math.pow(0.12,dt);
+      f.vx*=damp;f.vy*=damp;
+      f.y+=(f.fall+f.vy)*dt;
+      f.x+=(Math.sin(f.drift)*16+f.vx)*dt;
       if(f.y>h+30||f.x<-40||f.x>w+40){flakes[i]=make(false);continue}
       ctx.save();
       ctx.globalAlpha=f.alpha;
