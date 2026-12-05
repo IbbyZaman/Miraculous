@@ -143,9 +143,21 @@ async function song(request,env,url){
  if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id))return json(request,{error:"Invalid song."},400);
  const saved=await env.VIDEOS.get("catalog/song/"+id+".json");if(!saved)return json(request,{error:"Song not found."},404);
  const entry=await saved.json(),key=cover?entry.coverKey:entry.key;if(!key)return json(request,{error:"No cover for this song."},404);
- const obj=request.method==="HEAD"?await env.VIDEOS.head(key):await env.VIDEOS.get(key);if(!obj)return json(request,{error:"Song file not found."},404);
- const headers={...cors(request),"Content-Type":obj.httpMetadata?.contentType||"application/octet-stream","Content-Length":String(obj.size),"X-Content-Type-Options":"nosniff"};
- return new Response(request.method==="HEAD"?null:obj.body,{status:200,headers});
+ const info=await env.VIDEOS.head(key);if(!info)return json(request,{error:"Song file not found."},404);
+ const type=info.httpMetadata?.contentType||"application/octet-stream";
+ const base={...cors(request),"Content-Type":type,"Accept-Ranges":"bytes","X-Content-Type-Options":"nosniff"};
+ const m=/^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range")||"");
+ if(request.method!=="HEAD"&&m&&(m[1]||m[2])){
+  let start,end;
+  if(m[1]===""){const n=Number(m[2]);start=Math.max(0,info.size-n);end=info.size-1}
+  else{start=Number(m[1]);end=m[2]===""?info.size-1:Math.min(Number(m[2]),info.size-1)}
+  if(start>end||start>=info.size)return new Response(null,{status:416,headers:{...base,"Content-Range":"bytes */"+info.size}});
+  const part=await env.VIDEOS.get(key,{range:{offset:start,length:end-start+1}});
+  if(!part)return json(request,{error:"Song file not found."},404);
+  return new Response(part.body,{status:206,headers:{...base,"Content-Length":String(end-start+1),"Content-Range":"bytes "+start+"-"+end+"/"+info.size}});
+ }
+ const obj=request.method==="HEAD"?info:await env.VIDEOS.get(key);
+ return new Response(request.method==="HEAD"?null:obj.body,{status:200,headers:{...base,"Content-Length":String(info.size)}});
 }
 function validKey(key){return !!key&&!key.includes("..")&&(/^songs\/[a-z0-9][a-z0-9-]{0,79}\.(mp3|m4a|ogg|wav)$/.test(key)||/^songs\/[a-z0-9][a-z0-9-]{0,79}\.cover\.(jpg|png|webp)$/.test(key)||/^trailers\/[a-z0-9][a-z0-9-]{0,79}\.mp4$/.test(key)||/^season-\d{1,2}\/s\d{2}e\d{2,3}\.mp4$/i.test(key)||/^specials\/[a-z0-9-]+\.mp4$/i.test(key)||/^anime\/[a-z0-9-]+\/e\d{2,3}\.mp4$/i.test(key)||/^anime\/attack-on-titan\/(sp0[12]|oad0[1-8])\.mp4$/i.test(key))}
 function uploadedRoutes(key){
