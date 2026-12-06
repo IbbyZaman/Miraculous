@@ -1,0 +1,128 @@
+/* Homepage redesign (beta). Scoped to body.home-redesign so it can be reverted by
+   removing that class and this stylesheet link. Only looks change; structure and ids stay. */
+
+body.home-redesign{
+  --hr-gold:#ffd27a;
+  --hr-pink:#ff8cb6;
+  --hr-red:#e0384f;
+  --hr-green:#1f9d6b;
+}
+
+/* Hero: cinematic full-width banner with the poster behind a readable gradient */
+body.home-redesign .home-intro{
+  width:min(1420px,calc(100% - 30px));
+  grid-template-columns:minmax(0,1fr) minmax(300px,360px);
+  gap:22px;
+  margin-top:26px;
+}
+body.home-redesign .home-banner{
+  min-height:640px;
+  border:1px solid rgba(255,210,122,.35);
+  border-radius:36px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(31,157,107,.2);
+}
+body.home-redesign .home-banner .main-poster{object-position:60% 30%;transform:scale(1.02)}
+body.home-redesign .home-banner::after{
+  background:
+    linear-gradient(90deg,rgba(6,4,12,.92) 0%,rgba(6,4,12,.55) 42%,rgba(6,4,12,.08) 75%),
+    linear-gradient(180deg,rgba(4,6,14,.05) 20%,rgba(4,6,14,.55) 62%,rgba(4,6,14,.97));
+}
+body.home-redesign .home-banner-copy{padding:0 clamp(22px,4vw,56px) 44px;margin-top:auto;align-self:flex-end;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;max-width:820px}
+body.home-redesign .home-banner-copy .kicker{
+  display:inline-block;align-self:flex-start;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(255,210,122,.14);border:1px solid rgba(255,210,122,.5);
+  color:var(--hr-gold)!important;font-size:11px;letter-spacing:.14em;
+}
+body.home-redesign .home-banner h1{
+  font-size:clamp(40px,5.4vw,78px);line-height:1;letter-spacing:-.045em;margin:14px 0 10px;
+  text-shadow:0 4px 30px rgba(0,0,0,.5);
+}
+body.home-redesign .home-banner h1 span{
+  background:linear-gradient(90deg,var(--hr-pink),var(--hr-gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body.home-redesign .home-banner h2{
+  display:inline-block;font-size:14px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--hr-gold);margin:0 0 14px;
+}
+body.home-redesign .home-banner-synopsis{font-size:15px;line-height:1.7;max-width:600px;color:#f1eef7}
+body.home-redesign .home-banner .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+body.home-redesign .home-banner .hero-actions a{
+  padding:13px 22px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+body.home-redesign .home-banner .hero-actions a:hover{transform:translateY(-2px)}
+body.home-redesign .home-banner .hero-actions .primary{
+  background:linear-gradient(120deg,var(--hr-pink),var(--hr-red) 55%,var(--hr-gold));color:#fff;
+  box-shadow:0 14px 34px rgba(224,56,79,.4);
+}
+body.home-redesign .home-banner .hero-actions .secondary{
+  background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);
+}
+
+/* Countdown panel: glass card with a festive top ribbon */
+body.home-redesign .home-timer-panel{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(255,210,122,.35);
+  border-radius:30px;
+  background:linear-gradient(180deg,rgba(31,157,107,.12),rgba(224,56,79,.06) 55%,transparent),var(--panel);
+  backdrop-filter:blur(14px);
+  box-shadow:0 22px 50px rgba(0,0,0,.35);
+  padding:24px 22px;
+}
+body.home-redesign .home-timer-panel::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--hr-red),var(--hr-gold),var(--hr-green),var(--hr-gold),var(--hr-red));
+}
+body.home-redesign .home-timer-heading .kicker{color:var(--hr-gold)!important}
+body.home-redesign .home-timer-heading h2{font-size:26px;letter-spacing:-.02em}
+
+/* Section headings: gold bar, bigger titles */
+body.home-redesign .section{margin-top:56px}
+body.home-redesign .section-head{position:relative;padding-left:18px;margin-bottom:20px}
+body.home-redesign .section-head::before{
+  content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:99px;
+  background:linear-gradient(180deg,var(--hr-gold),var(--hr-red));
+}
+body.home-redesign .section-head h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;margin:0}
+body.home-redesign .section-head .kicker{color:var(--hr-gold)!important;font-size:11px;letter-spacing:.14em}
+body.home-redesign .show-all{
+  padding:9px 16px;border-radius:999px;border:1px solid rgba(255,210,122,.4);font-weight:800;font-size:13px;
+}
+body.home-redesign .show-all:hover{background:rgba(255,210,122,.14)}
+
+/* Latest: three bigger cards in a row */
+body.home-redesign #latestGrid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;
+}
+body.home-redesign #latestGrid .card{border-radius:22px;overflow:hidden}
+body.home-redesign #latestGrid .art{aspect-ratio:16/9}
+
+/* Trailers rail: a little taller so the thumbnails read better */
+body.home-redesign #trailerGrid .trailer-card{min-height:104px}
+body.home-redesign #trailerGrid .trailer-card .art{min-height:104px}
+
+/* Subtle footer rule in the same palette */
+body.home-redesign .footer{border-top:1px solid rgba(255,210,122,.25)}
+
+/* Phones and small tablets */
+@media (max-width:1000px){
+  body.home-redesign .home-intro{grid-template-columns:1fr}
+  body.home-redesign .home-banner{min-height:560px}
+  body.home-redesign #latestGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:620px){
+  body.home-redesign .home-intro{width:calc(100% - 24px);gap:16px;margin-top:14px}
+  body.home-redesign .home-banner{min-height:520px;border-radius:26px}
+  body.home-redesign .home-banner-copy{padding:0 20px 28px}
+  body.home-redesign .home-banner h1{font-size:40px}
+  body.home-redesign .home-banner-synopsis{font-size:14px}
+  body.home-redesign .home-banner .hero-actions a{flex:1 1 100%;text-align:center}
+  body.home-redesign .home-timer-panel{border-radius:24px;padding:18px}
+  body.home-redesign .section{margin-top:40px}
+  body.home-redesign #latestGrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  body.home-redesign .home-banner .hero-actions a{transition:none}
+}
