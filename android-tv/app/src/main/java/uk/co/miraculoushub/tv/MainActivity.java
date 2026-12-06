@@ -451,7 +451,7 @@ public class MainActivity extends Activity {
     timerClocks.clear();
     primaryFocus = null;
 
-    LinearLayout shell = vertical();
+    LinearLayout shell = horizontal();
     root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
 
     // ambient glow behind the nav
@@ -465,7 +465,7 @@ public class MainActivity extends Activity {
     mainScroll.setVerticalScrollBarEnabled(false);
     mainScroll.setClipChildren(false);
     mainScroll.setClipToPadding(false);
-    shell.addView(mainScroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    shell.addView(mainScroll, new LinearLayout.LayoutParams(0, -1, 1));
     content = vertical();
     content.setPadding(0, 0, 0, u(120));
     mainScroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
@@ -489,41 +489,42 @@ public class MainActivity extends Activity {
     if (target != null) root.post(target::requestFocus);
   }
 
+  /** Left-hand sidebar navigation: brand, vertical page list, account at the foot. */
   private void buildNav(LinearLayout shell) {
-    LinearLayout bar = horizontal();
-    bar.setGravity(Gravity.CENTER_VERTICAL);
-    bar.setPadding(u(MARGIN), u(22), u(MARGIN), u(10));
-    shell.addView(bar, new LinearLayout.LayoutParams(-1, u(130)));
+    LinearLayout side = vertical();
+    side.setPadding(u(44), u(52), u(28), u(44));
+    side.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xf20b1a12, 0xf806140e));
+    shell.addView(side, new LinearLayout.LayoutParams(u(400), -1));
 
-    TextView word = text("MIRACULOUS", 38, TXT, 3);
-    word.setLetterSpacing(0.08f);
-    bar.addView(word);
+    TextView word = text("MIRACULOUS", 32, TXT, 3);
+    word.setLetterSpacing(0.06f);
+    side.addView(word);
     TextView hub = text("HUB", 18, TXT, 3);
     hub.setPadding(u(11), u(5), u(11), u(5));
-    hub.setBackground(pill(ACCENT, ACCENT2, 8));
+    hub.setBackground(pill(GOLD, ACCENT, 8));
     LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
-    hp.leftMargin = u(12);
-    bar.addView(hub, hp);
-    bar.addView(new View(this), new LinearLayout.LayoutParams(u(56), 1));
+    hp.topMargin = u(10);
+    side.addView(hub, hp);
+    space(side, 44);
 
     String[][] tabs = {{"Home", "Home"}, {"Series", "Episodes"}, {"Anime", "Anime"}, {"New", "Upcoming"}, {"Trailers", "Trailers"}, {"Live", "Live"}, {"My List", "Continue"}};
     for (String[] entry : tabs) {
       final String target = entry[1];
       final boolean selected = target.equals(page);
-      TextView tab = text(entry[0], 26, selected ? TXT : MUTED, selected ? 2 : 1);
-      tab.setGravity(Gravity.CENTER);
-      tab.setPadding(u(26), u(13), u(26), u(13));
+      TextView tab = text(entry[0], 28, selected ? TXT : MUTED, selected ? 2 : 1);
+      tab.setGravity(Gravity.CENTER_VERTICAL);
+      tab.setPadding(u(28), u(16), u(28), u(16));
       tab.setFocusable(true);
       tab.setClickable(true);
-      tab.setBackground(selected ? rect(0x24ffffff, 40) : rect(0x00000000, 40));
-      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-      tp.rightMargin = u(8);
-      bar.addView(tab, tp);
+      tab.setBackground(selected ? rect(0x24ffd27a, 30) : rect(0x00000000, 30));
+      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
+      tp.bottomMargin = u(8);
+      side.addView(tab, tp);
       navTabs.put(target, tab);
       tab.setOnFocusChangeListener((v, f) -> {
-        tab.setBackground(f ? pill(ACCENT, ACCENT2, 40) : selected ? rect(0x24ffffff, 40) : rect(0x00000000, 40));
+        tab.setBackground(f ? pill(ACCENT, ACCENT2, 30) : selected ? rect(0x24ffd27a, 30) : rect(0x00000000, 30));
         tab.setTextColor(f || selected ? TXT : MUTED);
-        focusScale(tab, f, 1.06f);
+        focusScale(tab, f, 1.04f);
         if (f && mainScroll != null) mainScroll.smoothScrollTo(0, 0);
       });
       tab.setOnClickListener(v -> {
@@ -533,15 +534,15 @@ public class MainActivity extends Activity {
         render(true);
       });
     }
-    bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    side.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
 
     FirebaseUser user = TvFirebase.auth(this).getCurrentUser();
     LinearLayout account = horizontal();
     account.setGravity(Gravity.CENTER_VERTICAL);
-    account.setPadding(u(10), u(10), u(26), u(10));
+    account.setPadding(u(12), u(12), u(20), u(12));
     account.setFocusable(true);
     account.setClickable(true);
-    account.setBackground(rect(0x1affffff, 40));
+    account.setBackground(rect(0x1affffff, 30));
     String initial = "?";
     if (user != null) {
       String who = user.getEmail() != null ? user.getEmail() : user.getDisplayName();
@@ -555,10 +556,10 @@ public class MainActivity extends Activity {
     LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
     al.leftMargin = u(14);
     account.addView(accountLabel, al);
-    bar.addView(account, new LinearLayout.LayoutParams(-2, -2));
+    side.addView(account, new LinearLayout.LayoutParams(-1, -2));
     account.setOnFocusChangeListener((v, f) -> {
-      account.setBackground(f ? pill(ACCENT, ACCENT2, 40) : rect(0x1affffff, 40));
-      focusScale(account, f, 1.06f);
+      account.setBackground(f ? pill(ACCENT, ACCENT2, 30) : rect(0x1affffff, 30));
+      focusScale(account, f, 1.04f);
     });
     account.setOnClickListener(v -> startActivity(new Intent(this, AccountActivity.class)));
   }
