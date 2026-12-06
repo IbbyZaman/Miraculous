@@ -50,8 +50,8 @@ public class MainActivity extends Activity {
   private static final String POSTER = "https://miraculoushub.co.uk/main-season7-poster.png";
 
   // Design tokens (match the website's premium dark theme)
-  private static final int BG = 0xff0a0a0f, SURFACE = 0xff13131e, SURFACE2 = 0xff1a1a28;
-  private static final int ACCENT = 0xffe8175d, ACCENT2 = 0xffff4d7e, PURPLE = 0xff7c5cfc;
+  private static final int BG = 0xff06140e, SURFACE = 0xff0d1f17, SURFACE2 = 0xff14291e;
+  private static final int ACCENT = 0xffd7263d, ACCENT2 = 0xffff6b6b, PURPLE = 0xff1f9d6b;
   private static final int TXT = 0xfff0f0f8, MUTED = 0xff9a9ab8, DIM = 0xff6a6a86;
   private static final int MARGIN = 96, GAP = 28, COLS = 4;
   private static final int GOLD = 0xffffd27a, BERRY = 0xff2a0f1c;
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
     root.addView(art, new FrameLayout.LayoutParams(-1, -1));
     Glide.with(this).load(POSTER).centerCrop().into(art);
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xaa0a0a0f, 0xf20a0a0f, 0xff0a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xaa06140e, 0xf206140e, 0xff06140e));
     root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
     LinearLayout panel = vertical();
@@ -456,7 +456,7 @@ public class MainActivity extends Activity {
 
     // ambient glow behind the nav
     View glow = new View(this);
-    glow.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x40e8175d, 0x00e8175d));
+    glow.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x40d7263d, 0x00d7263d));
     root.addView(glow, new FrameLayout.LayoutParams(-1, u(260), Gravity.TOP));
 
     buildNav(shell);
@@ -661,14 +661,14 @@ public class MainActivity extends Activity {
     artwork(img, thumb);
 
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xcc0a0a0f, 0x000a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xcc06140e, 0x0006140e));
     art.addView(shade, new FrameLayout.LayoutParams(-1, u(h * 0.55f), Gravity.BOTTOM));
 
     String badgeText = trailer ? "TRAILER" : season > 0 ? "S" + season + " · E" + ep : code;
     if (!badgeText.isEmpty()) {
       TextView badge = text(badgeText, 19, TXT, 2);
       badge.setPadding(u(12), u(6), u(12), u(6));
-      badge.setBackground(rect(trailer ? 0xe6e8175d : 0xcc0a0a0f, 8));
+      badge.setBackground(rect(trailer ? 0xe6d7263d : 0xcc06140e, 8));
       FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
       bp.setMargins(u(14), u(14), 0, 0);
       art.addView(badge, bp);
@@ -801,10 +801,10 @@ public class MainActivity extends Activity {
     hero.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
     artwork(backdrop, POSTER);
     View side = new View(this);
-    side.setBackground(fade(GradientDrawable.Orientation.LEFT_RIGHT, 0xff0a0a0f, 0xf00a0a0f, 0x880a0a0f, 0x000a0a0f));
+    side.setBackground(fade(GradientDrawable.Orientation.LEFT_RIGHT, 0xff06140e, 0xf006140e, 0x8806140e, 0x0006140e));
     hero.addView(side, new FrameLayout.LayoutParams(-1, -1));
     View floor = new View(this);
-    floor.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xff0a0a0f, 0xcc0a0a0f, 0x000a0a0f));
+    floor.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xff06140e, 0xcc06140e, 0x0006140e));
     hero.addView(floor, new FrameLayout.LayoutParams(-1, -1));
 
     LinearLayout details = vertical();
@@ -936,7 +936,7 @@ public class MainActivity extends Activity {
     card.addView(image, new FrameLayout.LayoutParams(-1, -1));
     artwork(image, cover(show[1]));
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x100a0a0f, 0xf50a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x1006140e, 0xf506140e));
     card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
     LinearLayout info = vertical();
     info.setPadding(u(26), 0, u(26), u(24));

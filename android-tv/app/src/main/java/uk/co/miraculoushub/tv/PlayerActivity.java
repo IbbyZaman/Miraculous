@@ -90,7 +90,7 @@ public class PlayerActivity extends Activity {
     root.addView(video,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
     top.setPadding(dp(26),dp(10),dp(26),dp(18));
-    top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xee0a0a0f,0x000a0a0f}));
+    top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xee06140e,0x0006140e}));
     topControls=top;
     FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,dp(86),Gravity.TOP);root.addView(top,tp);
     TextView back=new TextView(this);back.setText("‹");back.setTextSize(38);back.setTextColor(-1);
@@ -99,7 +99,7 @@ public class PlayerActivity extends Activity {
     LinearLayout names=new LinearLayout(this);names.setOrientation(LinearLayout.VERTICAL);
     names.setPadding(dp(14),0,0,0);top.addView(names,new LinearLayout.LayoutParams(0,-2,1));
     TextView tag=new TextView(this);tag.setText("MIRACULOUS HUB  •  NOW PLAYING");
-    tag.setTextColor(0xffe8175d);tag.setTextSize(11);tag.setTypeface(null,Typeface.BOLD);
+    tag.setTextColor(0xffd7263d);tag.setTextSize(11);tag.setTypeface(null,Typeface.BOLD);
     names.addView(tag);
     heading=new TextView(this);heading.setText(title==null?"Episode":title);heading.setTextColor(-1);
     heading.setTextSize(23);heading.setTypeface(null,Typeface.BOLD);heading.setSingleLine(true);
@@ -109,14 +109,14 @@ public class PlayerActivity extends Activity {
     LinearLayout bottom=new LinearLayout(this);bottom.setOrientation(LinearLayout.VERTICAL);
     bottom.setPadding(dp(40),dp(25),dp(40),dp(25));
     bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-      new int[]{0xf50a0a0f,0xd00a0a0f,0x000a0a0f}));
+      new int[]{0xf506140e,0xd006140e,0x0006140e}));
     bottomControls=bottom;
     FrameLayout.LayoutParams bottomParams=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
     root.addView(bottom,bottomParams);
     timeLabel=new TextView(this);timeLabel.setTextColor(Color.WHITE);timeLabel.setTextSize(15);
     timeLabel.setText("00:00:00  /  --:--");bottom.addView(timeLabel);
     timeline=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-    timeline.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffe8175d));
+    timeline.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffd7263d));
     timeline.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff555555));
     LinearLayout.LayoutParams timelineParams=new LinearLayout.LayoutParams(-1,dp(5));
     timelineParams.topMargin=dp(11);timelineParams.bottomMargin=dp(16);bottom.addView(timeline,timelineParams);
@@ -128,10 +128,10 @@ public class PlayerActivity extends Activity {
     control("Next  ❯",controls,this::nextEpisode);
     LinearLayout center=new LinearLayout(this);center.setGravity(Gravity.CENTER);
     FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER);root.addView(center,cp);
-    loading=new ProgressBar(this);loading.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xffe8175d));
+    loading=new ProgressBar(this);loading.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xffd7263d));
     center.addView(loading,new LinearLayout.LayoutParams(dp(40),dp(40)));
-    status=new TextView(this);status.setTextColor(0xffff9fbd);status.setTextSize(14);
-    status.setBackgroundColor(0xaa0a0e16);status.setPadding(dp(16),dp(13),dp(16),dp(13));
+    status=new TextView(this);status.setTextColor(0xffffe2a8);status.setTextSize(14);
+    status.setBackgroundColor(0xaa061209);status.setPadding(dp(16),dp(13),dp(16),dp(13));
     FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
     sp.bottomMargin=dp(120);root.addView(status,sp);status.setVisibility(View.GONE);
     // Native ExoPlayer requests do not automatically include a browser Referer.
@@ -207,7 +207,7 @@ public class PlayerActivity extends Activity {
     params.rightMargin=dp(12);parent.addView(button,params);
     button.setOnFocusChangeListener((v,focused)->{
       GradientDrawable background=new GradientDrawable();
-      background.setColor(focused?0xffe8175d:(primary?0xfff5f5f5:0xdd202126));
+      background.setColor(focused?0xffd7263d:(primary?0xfff5f5f5:0xdd202126));
       background.setCornerRadius(dp(primary?32:24));
       background.setStroke(dp(2),focused?0xffffffff:(primary?0xfff5f5f5:0xff55565d));
       button.setBackground(background);
