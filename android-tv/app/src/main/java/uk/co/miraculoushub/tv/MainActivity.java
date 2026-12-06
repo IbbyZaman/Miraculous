@@ -54,11 +54,14 @@ public class MainActivity extends Activity {
   private static final int ACCENT = 0xffe8175d, ACCENT2 = 0xffff4d7e, PURPLE = 0xff7c5cfc;
   private static final int TXT = 0xfff0f0f8, MUTED = 0xff9a9ab8, DIM = 0xff6a6a86;
   private static final int MARGIN = 96, GAP = 28, COLS = 4;
+  private static final int GOLD = 0xffffd27a, BERRY = 0xff2a0f1c;
 
   private interface HistoryDone { void run(ArrayList<JSONObject> items, boolean ok); }
 
   private final Handler handler = new Handler(Looper.getMainLooper());
   private final ArrayList<JSONObject> bundled = new ArrayList<>(), episodes = new ArrayList<>(), trailers = new ArrayList<>();
+  private final ArrayList<JSONObject> timers = new ArrayList<>();
+  private final ArrayList<TextView> timerClocks = new ArrayList<>();
   private final HashMap<String, View> navTabs = new HashMap<>();
   private LinearLayout content;
   private ScrollView mainScroll;
@@ -74,6 +77,13 @@ public class MainActivity extends Activity {
   };
 
   // ───────────────────────── lifecycle ─────────────────────────
+  private final Runnable clockTick = new Runnable() {
+    @Override public void run() {
+      for (TextView c : timerClocks) c.setText(countdown(String.valueOf(c.getTag())));
+      handler.postDelayed(this, 1000);
+    }
+  };
+
   @Override public void onCreate(Bundle saved) {
     super.onCreate(saved);
     android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -94,7 +104,7 @@ public class MainActivity extends Activity {
     if ("Continue".equals(page) && content != null) render(false);
   }
 
-  @Override protected void onPause() { handler.removeCallbacks(liveRefresh); super.onPause(); }
+  @Override protected void onPause() { handler.removeCallbacks(liveRefresh); handler.removeCallbacks(clockTick); super.onPause(); }
 
   @Override public void onBackPressed() {
     if ("Anime".equals(page) && !selectedAnime.isEmpty()) { selectedAnime = ""; render(false); }
@@ -333,6 +343,7 @@ public class MainActivity extends Activity {
       for (JSONObject row : bundled) map.put(row.optString("code"), row);
       String failure = "";
       ArrayList<JSONObject> ts = new ArrayList<>();
+      ArrayList<JSONObject> tm = new ArrayList<>();
       try {
         // The site's own catalogue first: the APK's bundled fallback can get old.
         String script = getText("https://miraculoushub.co.uk/data.js", 1400000);
@@ -361,6 +372,10 @@ public class MainActivity extends Activity {
             if (row.optString("id").matches("[a-z0-9][a-z0-9-]{0,79}")) ts.add(row);
             continue;
           }
+          if ("timer".equals(row.optString("kind"))) {
+            if (row.optBoolean("enabled", true) && !row.optString("targetAt").isEmpty()) tm.add(row);
+            continue;
+          }
           if (!"episode".equals(row.optString("kind"))) continue;
           int season = row.optInt("season"), ep = row.optInt("episode");
           if (season < 1 || season > 7 || ep < 1 || ep > 99) continue;
@@ -378,7 +393,7 @@ public class MainActivity extends Activity {
         return c != 0 ? c : Integer.compare(x.optInt("episode"), y.optInt("episode"));
       });
       final String problem = failure;
-      final String sig = updated.toString() + "|" + ts.toString() + "|" + problem;
+      final String sig = updated.toString() + "|" + ts.toString() + "|" + tm.toString() + "|" + problem;
       handler.post(() -> {
         updating = false;
         if (sig.equals(lastSig)) return;      // nothing changed: don't rebuild the screen under the viewer
@@ -388,6 +403,8 @@ public class MainActivity extends Activity {
         episodes.addAll(updated);
         trailers.clear();
         trailers.addAll(ts);
+        timers.clear();
+        timers.addAll(tm);
         if (content != null) render(false);
       });
     }).start();
@@ -431,6 +448,7 @@ public class MainActivity extends Activity {
     root.setBackgroundColor(BG);
     setContentView(root);
     navTabs.clear();
+    timerClocks.clear();
     primaryFocus = null;
 
     LinearLayout shell = vertical();
@@ -464,6 +482,8 @@ public class MainActivity extends Activity {
     content.setAlpha(0f);
     content.animate().alpha(1f).setDuration(260).start();
     immersive();
+    handler.removeCallbacks(clockTick);
+    handler.post(clockTick);
 
     final View target = focusNav || primaryFocus == null ? navTabs.get(page) : primaryFocus;
     if (target != null) root.post(target::requestFocus);
@@ -713,9 +733,55 @@ public class MainActivity extends Activity {
   }
 
   // ───────────────────────── Home ─────────────────────────
+  /** Live countdowns (the Christmas Update and anything else set in Upload Centre). */
+  private String countdown(String iso) {
+    try {
+      java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+      f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+      long remaining = f.parse(iso).getTime() - System.currentTimeMillis();
+      if (remaining <= 0) return "Out now";
+      long s = remaining / 1000;
+      return (s / 86400) + "d " + String.format(Locale.US, "%02dh %02dm %02ds", (s % 86400) / 3600, (s % 3600) / 60, s % 60);
+    } catch (Exception e) {
+      return "Date unavailable";
+    }
+  }
+
+  private void countdownRail() {
+    if (timers.isEmpty()) return;
+    LinearLayout s = section(content, "Countdowns", null);
+    HorizontalScrollView hs = new HorizontalScrollView(this);
+    hs.setHorizontalScrollBarEnabled(false);
+    hs.setClipChildren(false);
+    hs.setClipToPadding(false);
+    s.addView(hs);
+    LinearLayout strip = horizontal();
+    strip.setPadding(u(MARGIN), u(8), u(MARGIN), u(26));
+    hs.addView(strip);
+    for (JSONObject t : timers) {
+      LinearLayout c = vertical();
+      c.setPadding(u(36), u(30), u(36), u(30));
+      c.setBackground(rect(BERRY, 24));
+      LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(u(700), -2);
+      cp.rightMargin = u(GAP);
+      strip.addView(c, cp);
+      c.addView(text("\u2744 " + t.optString("title"), 34, GOLD, 2));
+      TextView desc = text(t.optString("description"), 22, MUTED, 0);
+      desc.setPadding(0, u(8), 0, 0);
+      c.addView(desc);
+      TextView clock = text(countdown(t.optString("targetAt")), 52, GOLD, 3);
+      clock.setPadding(0, u(18), 0, 0);
+      clock.setTag(t.optString("targetAt"));
+      c.addView(clock);
+      timerClocks.add(clock);
+    }
+    space(content, 24);
+  }
+
   private void home() {
     hero();
     liveBanner();
+    countdownRail();
     LinearLayout history = vertical();
     content.addView(history, new LinearLayout.LayoutParams(-1, -2));
     continueRail(history);
