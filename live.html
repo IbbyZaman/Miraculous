@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080711">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>MiraculousHub Live</title>
-<link rel="stylesheet" href="styles.css?v=account-v4-1">
+<link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=1">
 <style>
 :root{--live-pink:#ff4f88;--live-purple:#a72eff}
 body{background:radial-gradient(ellipse at 50% 0%,rgba(167,46,255,.13),transparent 42%),#080711}
@@ -42,11 +42,11 @@ body{background:radial-gradient(ellipse at 50% 0%,rgba(167,46,255,.13),transpare
 @media(max-width:600px){.live-page{width:calc(100% - 24px);margin-top:32px}.player-shell{padding:7px;border-radius:19px}.player-topline{align-items:flex-start;flex-direction:column;padding:8px 7px 12px}.live-switcher{width:100%}.live-switcher button{flex:1;padding:11px 8px}.player-frame{aspect-ratio:16/10;border-radius:13px}.player-footer{align-items:flex-start;flex-direction:column;padding:13px 7px 7px}.live-action{width:100%}.live-hero p{font-size:14px}.live-help{line-height:1.5}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="christmas-theme.css?v=1"></head>
+</head>
 <body>
 <header class="topbar">
  <a class="brand" href="index.html" aria-label="MiraculousHub home"><span class="brand-mark">M</span><span class="brand-text">MIRACULOUS<span>HUB</span></span></a>
- <nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="episodes.html">Episodes</a><a href="index.html#upcoming-releases">Upcoming Releases</a><a href="monthly-animes.html">Monthly Animes</a><a href="app.html">Apps</a></nav>
+ <nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a><a href="app.html">Apps</a></nav>
  <div class="actions"><a class="live-action" href="https://www.twitch.tv/miraculoust0" target="_blank" rel="noopener noreferrer">Open Twitch ↗</a></div>
 </header>
 <main class="live-page">
@@ -147,5 +147,6 @@ if(episode){document.getElementById('liveDescription').textContent='Season 7 Epi
 startMainPlayback();
 window.addEventListener('pagehide',()=>{if(playback?.pc)playback.pc.close();});
 </script>
-<script src="snow.js?v=4"></script></body>
+<script src="/maintenance.js?v=20261127-1"></script>
+<script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script><script src="snow.js?v=4"></script></body>
 </html>

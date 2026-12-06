@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070c">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>MiraculousHub — Season 7</title>
-<link rel="stylesheet" href="styles.css?v=account-v4-1">
+<link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=1">
 <style>
 .season7-page .hero-actions{flex-wrap:wrap}
 #season7-trailer{scroll-margin-top:110px}
@@ -28,7 +28,7 @@
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6247041702398337"
      crossorigin="anonymous"></script>
-<link rel="stylesheet" href="season7-update.css?v=countdown-neat-1"><link rel="stylesheet" href="christmas-theme.css?v=1"></head>
+<link rel="stylesheet" href="season7-update.css?v=countdown-neat-1"></head>
 <body>
 <header class="topbar">
   <a class="brand" href="index.html" aria-label="MiraculousHub home">
@@ -37,15 +37,15 @@
   </a>
   <nav class="nav" aria-label="Main navigation">
     <a href="index.html">Home</a>
-    <a href="episodes.html">Episodes</a>
-    <a href="index.html#upcoming-releases">Upcoming Releases</a>
-    <a href="monthly-animes.html">Monthly Animes</a>
+    <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a>
+    
+    
   </nav>
   <div class="actions">
     <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
     <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☾</button>
     <button class="lang-btn" id="languageButton">EN⌄</button>
-    <button class="signin">Sign in</button>
+    <a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin">Sign in</button>
     <button class="menu-toggle" id="mobileMenuToggle" aria-label="Open navigation" aria-controls="mobileDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -54,11 +54,11 @@
   <div class="mobile-drawer-head"><div><span class="mobile-drawer-kicker">MIRACULOUSHUB</span><strong>Navigation</strong></div><button class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close navigation">×</button></div>
   <nav class="mobile-nav-links" aria-label="Mobile navigation links">
     <a href="index.html"><span>01</span><b>Home</b><i>→</i></a>
-    <a href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a>
-    <a href="index.html#upcoming-releases"><span>03</span><b>Upcoming Releases</b><i>→</i></a>
-    <a href="monthly-animes.html"><span>04</span><b>Monthly Animes</b><i>→</i></a>
+    <a href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a><a href="songs.html"><span>03</span><b>Songs</b><i>→</i></a><a href="games.html"><span>04</span><b>Games</b><i>→</i></a>
+    
+    
   </nav>
-  <div class="mobile-drawer-foot"><p>Season 7 release watch.</p><button class="signin mobile-drawer-signin">Sign in</button></div>
+  <div class="mobile-drawer-foot"><p>Season 7 release watch.</p><a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin mobile-drawer-signin">Sign in</button></div>
 </aside>
 
 <main class="container season7-page">
@@ -95,7 +95,7 @@
 
 <footer class="footer">
   <div><div class="brand"><span class="brand-mark">M</span><span class="brand-text">MIRACULOUS<span>HUB</span></span></div><p style="color:var(--muted);font-size:9px;line-height:1.6;max-width:340px">Fan-made release tracker. Not affiliated with the official Miraculous brand.</p></div>
-  <div class="footer-links"><div><b>EXPLORE</b><a href="index.html">Home</a><a href="episodes.html">Episodes</a><a href="index.html#upcoming-releases">Upcoming Releases</a><a href="monthly-animes.html">Monthly Animes</a></div><div><b>OFFICIAL</b><a href="https://miraculous.com/" target="_blank" rel="noopener">Miraculous website</a></div></div>
+  <div class="footer-links"><div><b>EXPLORE</b><a href="index.html">Home</a><a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a></div><div><b>OFFICIAL</b><a href="https://miraculous.com/" target="_blank" rel="noopener">Miraculous website</a></div></div>
   <p class="copyright">© 2026 MiraculousHub. Fan project.</p>
 </footer>
 
@@ -105,5 +105,5 @@
 <script src="firebase.js?v=account-v4-1"></script>
 <script src="common.js?v=maintenance-20261127-3"></script>
 <script src="motion.js?v=nav-alignment-v4-1"></script>
-<script src="season7-release.js?v=countdown-neat-1"></script><script src="snow.js?v=4"></script></body>
+<script src="season7-release.js?v=countdown-neat-1"></script><script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script><script src="snow.js?v=4"></script></body>
 </html>

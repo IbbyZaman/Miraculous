@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070c">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>MiraculousHub — Home</title>
-<link rel="stylesheet" href="styles.css?v=account-v4-1">
+<link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=1">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6K9W3X96EY"></script>
 <script>
@@ -18,7 +18,7 @@
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6247041702398337"
      crossorigin="anonymous"></script>
-<link rel="stylesheet" href="season7-update.css?v=live-button-1"><link rel="stylesheet" href="christmas-theme.css?v=1"><link rel="stylesheet" href="home-redesign.css?v=1"></head>
+<link rel="stylesheet" href="season7-update.css?v=live-button-1"><link rel="stylesheet" href="home-redesign.css?v=1"></head>
 <body class="home-redesign">
 
 
@@ -31,9 +31,9 @@
 
   <nav class="nav" aria-label="Main navigation">
     <a class="active" href="index.html">Home</a>
-    <a href="episodes.html">Episodes</a>
-    <a href="index.html#upcoming-releases">Upcoming Releases</a>
-    <a href="monthly-animes.html">Monthly Animes</a>
+    <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a>
+    
+    
     <a href="app.html">Apps</a>
   </nav>
 
@@ -41,7 +41,7 @@
     <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
     <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☾</button>
     <button class="lang-btn" id="languageButton">EN⌄</button>
-    <button class="signin">Sign in</button>
+    <a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin">Sign in</button>
     <button class="menu-toggle" id="mobileMenuToggle" aria-label="Open navigation" aria-controls="mobileDrawer" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -58,14 +58,14 @@
   </div>
   <nav class="mobile-nav-links" aria-label="Mobile navigation links">
     <a class="active" href="index.html"><span>01</span><b>Home</b><i>→</i></a>
-    <a href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a>
-    <a href="index.html#upcoming-releases"><span>03</span><b>Upcoming Releases</b><i>→</i></a>
-    <a href="monthly-animes.html"><span>04</span><b>Monthly Animes</b><i>→</i></a>
+    <a href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a><a href="songs.html"><span>03</span><b>Songs</b><i>→</i></a><a href="games.html"><span>04</span><b>Games</b><i>→</i></a>
+    
+    
     <a href="app.html"><span>05</span><b>Download Apps</b><i>→</i></a>
   </nav>
   <div class="mobile-drawer-foot">
     <p>Your Miraculous watch space.</p>
-    <button class="signin mobile-drawer-signin">Sign in</button>
+    <a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin mobile-drawer-signin">Sign in</button>
   </div>
 </aside>
 
@@ -130,13 +130,7 @@
 
 
 
-  <section class="section" id="monthly-anime-shelf">
-    <div class="section-head"><div><p class="kicker">MONTHLY ANIMES</p><h2>Choose your next series</h2></div><a class="show-all" href="monthly-animes.html">All animes →</a></div>
-    <div class="release-stack">
-      <a class="upcoming release-card" href="attack-on-titan.html"><div class="datebox"><strong>AOT</strong></div><div class="upcoming-copy"><small>EVERY SEASON · FINAL CHAPTERS · BONUS OADS</small><h3>Attack on Titan</h3><p>Explore the complete episode list and watch with friends using Watch Together.</p></div><div class="badge">ANIME</div></a>
-      <a class="upcoming release-card release-card-secondary" href="death-note.html"><div class="datebox"><strong>DN</strong></div><div class="upcoming-copy"><small>37 EPISODES</small><h3>Death Note</h3><p>Return to your episode or invite friends to a shared party room.</p></div><div class="badge">ANIME</div></a>
-    </div>
-  </section>
+  
 
   <section class="section" id="latest">
     <div class="section-head">
@@ -164,9 +158,9 @@
     <div>
       <b>EXPLORE</b>
       <a href="index.html">Home</a>
-      <a href="episodes.html">Episodes</a>
-      <a href="index.html#upcoming-releases">Upcoming Releases</a>
-      <a href="monthly-animes.html">Monthly Animes</a>
+      <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a>
+      
+      
     </div>
     <div>
       <b>COMMUNITY & SUPPORT</b>
@@ -209,7 +203,7 @@
 <script>
 (async()=>{await window.MH_CATALOG_READY;
 
-const latest=MH_EPISODES.slice().sort((a,b)=>b.season-a.season||b.episode-a.episode).slice(0,6);
+const latest=MH_EPISODES.slice().sort((a,b)=>b.season-a.season||b.episode-a.episode).slice(0,3);
 document.querySelector("#latestGrid").innerHTML=latest.map(e=>`
   <a class="card" href="watch.html?season=${e.season}&episode=${e.episode}">
     <div class="art ${e.thumbnail?'has-thumb':''}">
@@ -323,5 +317,7 @@ document.addEventListener("visibilitychange",()=>{
   };
   update();
 })();
-</script><script src="snow.js?v=4"></script></body>
+</script>
+
+<script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script><script src="snow.js?v=4"></script></body>
 </html>

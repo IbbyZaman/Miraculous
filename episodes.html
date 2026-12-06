@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070c">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>MiraculousHub — Episodes</title>
-<link rel="stylesheet" href="season7-update.css?v=countdown-neat-1"><link rel="stylesheet" href="styles.css?v=account-v4-1">
+<link rel="stylesheet" href="season7-update.css?v=countdown-neat-1"><link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=1">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6K9W3X96EY"></script>
 <script>
@@ -18,7 +18,7 @@
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6247041702398337"
      crossorigin="anonymous"></script>
-<link rel="stylesheet" href="christmas-theme.css?v=1"></head>
+</head>
 <body>
 
 <header class="topbar">
@@ -29,9 +29,9 @@
 
   <nav class="nav" aria-label="Main navigation">
     <a href="index.html">Home</a>
-    <a class="active" href="episodes.html">Episodes</a>
-    <a href="index.html#upcoming-releases">Upcoming Releases</a>
-    <a href="monthly-animes.html">Monthly Animes</a>
+    <a class="active" href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a>
+    
+    
     <a href="app.html">Apps</a>
   </nav>
 
@@ -39,7 +39,7 @@
     <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
     <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☾</button>
     <button class="lang-btn" id="languageButton">EN⌄</button>
-    <button class="signin">Sign in</button>
+    <a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin">Sign in</button>
     <button class="menu-toggle" id="mobileMenuToggle" aria-label="Open navigation" aria-controls="mobileDrawer" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -56,14 +56,14 @@
   </div>
   <nav class="mobile-nav-links" aria-label="Mobile navigation links">
     <a href="index.html"><span>01</span><b>Home</b><i>→</i></a>
-    <a class="active" href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a>
-    <a href="index.html#upcoming-releases"><span>03</span><b>Upcoming Releases</b><i>→</i></a>
-    <a href="monthly-animes.html"><span>04</span><b>Monthly Animes</b><i>→</i></a>
+    <a class="active" href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a><a href="songs.html"><span>03</span><b>Songs</b><i>→</i></a><a href="games.html"><span>04</span><b>Games</b><i>→</i></a>
+    
+    
     <a href="app.html"><span>05</span><b>Download Apps</b><i>→</i></a>
   </nav>
   <div class="mobile-drawer-foot">
     <p>Your Miraculous watch space.</p>
-    <button class="signin mobile-drawer-signin">Sign in</button>
+    <a class="christmas-nav" href="watch.html?season=2&episode=26"><svg class="xmas-flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.6 7l16.8 10M3.6 17L20.4 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2"/></svg>Christmas Special</a><button class="signin mobile-drawer-signin">Sign in</button>
   </div>
 </aside>
 
@@ -117,7 +117,7 @@
     <div>
       <b>EXPLORE</b>
       <a href="index.html">Home</a>
-      <a href="episodes.html">Episodes</a>
+      <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a><a href="games.html">Games</a>
     </div>
     <div>
       <b>SUPPORT</b>
@@ -324,5 +324,6 @@ window.addEventListener("mh-cloud-save-ok",render);
 
 
 })();
-</script><script src="snow.js?v=4"></script></body>
+</script>
+<script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script><script src="snow.js?v=4"></script></body>
 </html>

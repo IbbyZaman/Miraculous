@@ -250,8 +250,9 @@ html.mh-fallback-leave[data-glide="back"] body{
     linear-gradient(135deg,rgba(255,47,104,.17),rgba(157,92,255,.12));
   border:1px solid rgba(255,255,255,.1);
   box-shadow:0 7px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12);
-  transition:transform .42s var(--ease-spring),width .42s var(--ease-spring);
+  transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1);
   will-change:transform,width;
+  backface-visibility:hidden;
 }
 .nav a{
   min-height:38px;
@@ -2311,3 +2312,15 @@ html{scroll-behavior:smooth}
 .comment-reply-form button{padding:9px 14px;border:0;border-radius:11px;background:var(--accent,#ef315d);color:#fff;font-weight:800;cursor:pointer}
 .comment-reply-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:680px){.comment-replies{margin-left:7px;padding-left:10px}.comment-reply-form{align-items:stretch}.comment-reply-form button{padding-inline:12px}}
+
+/* Christmas Special link in the navigation, next to Sign in */
+.christmas-nav{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 18px 8px 14px;margin-right:10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(120deg,#1fb3a6 0%,#0d6f6a 50%,#b9832a 100%);background-size:200% 200%;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em;text-decoration:none;white-space:nowrap;overflow:hidden;isolation:isolate;box-shadow:0 8px 24px rgba(15,138,128,.38),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.25);animation:xmas-drift 8s ease-in-out infinite;transition:transform .2s ease,box-shadow .2s ease}
+.christmas-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:xmas-shine 3.6s ease-in-out infinite}
+.christmas-nav .xmas-flake{display:inline-block;width:16px;height:16px;flex:0 0 auto;animation:xmas-spin 12s linear infinite}
+.christmas-nav:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 12px 30px rgba(15,138,128,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.18)}
+.christmas-nav:focus-visible{outline:2px solid #ffd45c;outline-offset:3px}
+@keyframes xmas-shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes xmas-spin{to{transform:rotate(360deg)}}
+@keyframes xmas-drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.christmas-nav,.christmas-nav::before,.christmas-nav .xmas-flake{animation:none}}
+@media (max-width:720px){.christmas-nav{padding:7px 12px 7px 10px;font-size:12px;margin:0 8px 0 0}.christmas-nav .xmas-flake{width:14px;height:14px}}
