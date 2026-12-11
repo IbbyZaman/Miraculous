@@ -80,7 +80,7 @@ function cleanEntry(body){
   const id=String(body.id||""),title=String(body.title||"").trim(),description=String(body.description||"").trim(),targetAt=body.targetAt;
   if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||!title||title.length>160||description.length>1000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(title+description))throw new Error("Enter a valid timer ID, title and description (up to 1000 characters).");
   if(typeof targetAt!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(targetAt)||!Number.isFinite(Date.parse(targetAt))||new Date(targetAt).toISOString()!==targetAt)throw new Error("Choose a valid timer date and UTC time.");
-  return {kind:"timer",id,title,description,targetAt,enabled:body.enabled!==false};
+  return {kind:"timer",id,title,description,targetAt,enabled:body.enabled!==false,...(body.status==="delayed"?{status:"delayed"}:{})};
  }
 
  const season=Number(body?.season),episode=Number(body?.episode),title=String(body?.title||"").trim(),thumbnail=String(body?.thumbnail||"").trim();
