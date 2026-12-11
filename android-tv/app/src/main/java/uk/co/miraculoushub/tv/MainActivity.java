@@ -770,11 +770,12 @@ public class MainActivity extends Activity {
       TextView desc = text(t.optString("description"), 22, MUTED, 0);
       desc.setPadding(0, u(8), 0, 0);
       c.addView(desc);
-      TextView clock = text(countdown(t.optString("targetAt")), 52, GOLD, 3);
+      boolean delayed = "delayed".equals(t.optString("status"));
+      TextView clock = text(delayed ? "Delayed" : countdown(t.optString("targetAt")), 52, GOLD, 3);
       clock.setPadding(0, u(18), 0, 0);
       clock.setTag(t.optString("targetAt"));
       c.addView(clock);
-      timerClocks.add(clock);
+      if (!delayed) timerClocks.add(clock);
     }
     space(content, 24);
   }
