@@ -11,7 +11,7 @@
 
    for(const row of data.entries){
     if(row?.kind==="timer"){
-     if(/^[a-z0-9][a-z0-9-]{0,79}$/.test(row.id||"")&&typeof row.title==="string"&&row.title.length<=160&&typeof row.description==="string"&&row.description.length<=1000&&typeof row.targetAt==="string"&&Number.isFinite(Date.parse(row.targetAt)))window.MH_TIMERS.push({id:row.id,title:row.title,description:row.description,targetAt:row.targetAt,enabled:row.enabled!==false});
+     if(/^[a-z0-9][a-z0-9-]{0,79}$/.test(row.id||"")&&typeof row.title==="string"&&row.title.length<=160&&typeof row.description==="string"&&row.description.length<=1000&&typeof row.targetAt==="string"&&Number.isFinite(Date.parse(row.targetAt)))window.MH_TIMERS.push({id:row.id,title:row.title,description:row.description,targetAt:row.targetAt,enabled:row.enabled!==false,status:row.status==="delayed"?"delayed":""});
      continue;
     }
     if(!row||!Number.isInteger(row.season)||row.season<1||row.season>7||typeof row.title!=="string"||row.title.length>160)continue;
