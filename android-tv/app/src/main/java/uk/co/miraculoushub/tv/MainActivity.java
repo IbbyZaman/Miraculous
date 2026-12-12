@@ -451,20 +451,21 @@ public class MainActivity extends Activity {
     timerClocks.clear();
     primaryFocus = null;
 
-    LinearLayout shell = horizontal();
-    root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
-
-    // ambient glow behind the nav
+    // ambient glow sits behind the sidebar, so it never washes over the nav
     View glow = new View(this);
     glow.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x40d7263d, 0x00d7263d));
     root.addView(glow, new FrameLayout.LayoutParams(-1, u(260), Gravity.TOP));
+
+    LinearLayout shell = horizontal();
+    shell.setClipChildren(true);
+    root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
 
     buildNav(shell);
 
     mainScroll = new ScrollView(this);
     mainScroll.setVerticalScrollBarEnabled(false);
-    mainScroll.setClipChildren(false);
-    mainScroll.setClipToPadding(false);
+    mainScroll.setClipChildren(true);
+    mainScroll.setClipToPadding(true);
     shell.addView(mainScroll, new LinearLayout.LayoutParams(0, -1, 1));
     content = vertical();
     content.setPadding(0, 0, 0, u(120));
