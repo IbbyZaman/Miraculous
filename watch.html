@@ -1047,7 +1047,8 @@ function setPlayingUI(){
  $("play").textContent=playing?"❚❚":"▶";
  $("centerPlay").textContent=playing?"❚❚":"▶";
 }
-let mhIdentPlayed = false;
+// The miraculoushub.co.uk intro before episodes is turned off: playback starts straight away.
+let mhIdentPlayed = true;
 let mhIdentRunning = false;
 
 function runMiraculousIdent(){
