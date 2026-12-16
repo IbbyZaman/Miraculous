@@ -28,7 +28,7 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 500
         && request.resource.data.authorNickname is string
         && request.resource.data.episodeKey is string
-        && request.resource.data.keys().hasOnly(['episodeKey', 'text', 'authorUid', 'authorNickname', 'createdAt', 'parentId']);
+        && request.resource.data.keys().hasOnly(['episodeKey', 'text', 'authorUid', 'authorNickname', 'createdAt', 'parentId', 'replyToUid']);
 
       // Owner can only change the spoiler flag.
       allow update: if isOwner()

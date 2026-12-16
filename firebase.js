@@ -269,9 +269,12 @@
             error.code = "nickname-required";
             throw error;
           }
+          const parentSnap = await fsMod.getDoc(fsMod.doc(db, "comments", String(parentId))).catch(() => null);
+          const replyToUid = parentSnap && parentSnap.exists() ? String(parentSnap.data().authorUid || "") : "";
           return fsMod.addDoc(fsMod.collection(db, "comments"), {
             episodeKey,
             parentId: String(parentId),
+            ...(replyToUid && replyToUid !== u.uid ? { replyToUid } : {}),
             text: clean,
             authorUid: u.uid,
             authorNickname,
@@ -282,6 +285,17 @@
           const u = auth.currentUser;
           if (!u) throw new Error("Sign in required");
           await fsMod.deleteDoc(fsMod.doc(db, "comments", commentId));
+        },
+        subscribeReplies(callback) {
+          const uid = auth.currentUser?.uid;
+          if (!uid) return () => {};
+          const q = fsMod.query(fsMod.collection(db, "comments"), fsMod.where("replyToUid", "==", uid));
+          return fsMod.onSnapshot(q, snap => {
+            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+              .filter(c => c.authorUid !== uid)
+              .map(c => ({ id: c.id, episodeKey: c.episodeKey || "", authorNickname: c.authorNickname || "Someone", text: c.text || "", time: c.createdAt?.toMillis?.() || Date.now() }));
+            callback(items);
+          }, error => callback(null, error));
         },
         async setCommentSpoiler(commentId, spoiler) {
           const u = auth.currentUser;
