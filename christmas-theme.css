@@ -107,6 +107,11 @@ body{background:transparent!important}
 :root.light .custom-timer-card .s7-countdown{color:#a8741b!important;text-shadow:none}
 :root.light .custom-timer-card .s7-countdown.is-delayed{color:#d7263d!important}
 
+/* Spoiler comments: blurred until viewed */
+.comment-spoiler:not(.revealed) > p{filter:blur(8px);user-select:none;-webkit-user-select:none}
+.spoiler-reveal,.comment-spoiler-toggle{margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,210,122,.5);background:rgba(255,210,122,.12);color:#ffd27a;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.spoiler-reveal:hover,.comment-spoiler-toggle:hover{background:rgba(255,210,122,.22)}
+
 /* Owner tag on comments */
 .owner-tag{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;color:#1a0a05;background:linear-gradient(120deg,#ffd27a,#ffb84d);box-shadow:0 0 0 1px rgba(255,210,122,.5),0 0 12px rgba(255,210,122,.35)}
 

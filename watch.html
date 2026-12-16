@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070c">
 <link rel="icon" type="image/png" href="favicon.png"><title>MiraculousHub — Watch</title>
-<link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=owner-1"><link rel="stylesheet" href="watch-redesign.css?v=1">
+<link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=owner-2"><link rel="stylesheet" href="watch-redesign.css?v=1">
 <style>
 /* Modern video player */
 .watch-shell{width:min(1240px,94vw);padding:24px 0 70px}
@@ -671,7 +671,7 @@ body .simple-player .quick-overlay{display:none}
 </dialog>
 <script src="watch-together.js?v=aot-party-1"></script>
 <script src="downloads.js?v=trailer-custom-1"></script>
-<script src="data.js?v=s5-all-thumbnails-1"></script><script src="site-config.js?v=interruption-removed-20261031"></script><script src="season7-data.js?v=banner-fix-1"></script><script src="catalog.js?v=banner-fix-1"></script><script src="anime-data.js?v=black-clover-player-2"></script><script src="firebase.js?v=account-v4-1"></script><script src="common.js?v=trailer-cards-1"></script><script src="motion.js?v=nav-alignment-v4-1"></script><script src="playback-sync.js?v=account-v4-1"></script>
+<script src="data.js?v=s5-all-thumbnails-1"></script><script src="site-config.js?v=interruption-removed-20261031"></script><script src="season7-data.js?v=banner-fix-1"></script><script src="catalog.js?v=banner-fix-1"></script><script src="anime-data.js?v=black-clover-player-2"></script><script src="firebase.js?v=account-v5-1"></script><script src="common.js?v=trailer-cards-1"></script><script src="motion.js?v=nav-alignment-v4-1"></script><script src="playback-sync.js?v=account-v4-1"></script>
 <script>
 (async()=>{await window.MH_CATALOG_READY;
 
@@ -838,11 +838,12 @@ document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("repo
         <strong>${escapeHtml(comment.authorNickname||"Miraculous Fan")}</strong>${comment.authorUid===OWNER_UID?'<span class="owner-tag">Owner</span>':""}
         <span>${escapeHtml(formatCommentTime(comment.createdAt))}</span>
         <span class="comment-actions">
-         ${window.MH_USER&&comment.authorUid===window.MH_USER.uid?`<button class="comment-delete" data-comment-delete="${escapeHtml(comment.id)}">Delete</button>`:""}
+         ${window.MH_USER&&(comment.authorUid===window.MH_USER.uid||window.MH_USER.uid===OWNER_UID)?`<button class="comment-delete" data-comment-delete="${escapeHtml(comment.id)}">Delete</button>`:""}
+         ${window.MH_USER&&window.MH_USER.uid===OWNER_UID?`<button class="comment-spoiler-toggle" type="button" data-comment-spoiler="${escapeHtml(comment.id)}" data-spoiler-on="${comment.spoiler?"1":"0"}">${comment.spoiler?"Unmark spoiler":"Mark spoiler"}</button>`:""}
          <button class="comment-report" data-comment-report="${escapeHtml(comment.id)}" data-comment-author="${escapeHtml(comment.authorNickname||"Miraculous Fan")}">Report</button>
         </span>
        </div>
-       <p>${escapeHtml(comment.text)}</p>
+       ${comment.spoiler?`<div class="comment-spoiler"><p>${escapeHtml(comment.text)}</p><button class="spoiler-reveal" type="button" data-spoiler-reveal="1">View spoiler</button></div>`:`<p>${escapeHtml(comment.text)}</p>`}
        ${!isReply?`<div class="comment-footer"><button class="comment-reply-btn" type="button" data-comment-reply="${escapeHtml(comment.id)}">↩ Reply</button><span class="comment-reply-count">${(repliesByParent.get(comment.id)||[]).length ? (repliesByParent.get(comment.id)||[]).length+" replies" : ""}</span></div><div class="comment-replies" id="replies-${escapeHtml(comment.id)}">${(repliesByParent.get(comment.id)||[]).map(reply=>renderOne(reply,true)).join("")}</div>`:""}
       </article>`;
     list.innerHTML=roots.slice(-100).map(comment=>renderOne(comment)).join("");
@@ -850,6 +851,15 @@ document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("repo
       button.onclick=async()=>{
         try{ await window.MH_CLOUD.deleteComment(button.dataset.commentDelete); }
         catch(error){ console.error(error); showToast("Could not delete comment"); }
+      };
+    });
+    list.querySelectorAll("[data-spoiler-reveal]").forEach(button=>{
+      button.onclick=()=>{ button.parentElement?.classList.add("revealed"); button.remove(); };
+    });
+    list.querySelectorAll("[data-comment-spoiler]").forEach(button=>{
+      button.onclick=async()=>{
+        try{ await window.MH_CLOUD.setCommentSpoiler(button.dataset.commentSpoiler, button.dataset.spoilerOn!=="1"); }
+        catch(error){ console.error(error); showToast("Could not update the spoiler flag"); }
       };
     });
     list.querySelectorAll("[data-comment-report]").forEach(button=>{

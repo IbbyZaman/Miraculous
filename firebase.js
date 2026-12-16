@@ -283,6 +283,11 @@
           if (!u) throw new Error("Sign in required");
           await fsMod.deleteDoc(fsMod.doc(db, "comments", commentId));
         },
+        async setCommentSpoiler(commentId, spoiler) {
+          const u = auth.currentUser;
+          if (!u) throw new Error("Sign in required");
+          await fsMod.updateDoc(fsMod.doc(db, "comments", commentId), { spoiler: !!spoiler });
+        },
         async addReport(report) {
           const u = auth.currentUser;
           if (!u) throw new Error("Sign in required");
