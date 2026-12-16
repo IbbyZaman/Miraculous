@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Browser · MiraculousHub</title>
+<link rel="icon" href="favicon.png">
+<style>
+  :root{--bg:#07070b;--chrome:#15111c;--tab:#1f1829;--tab-on:#2b2139;--line:rgba(255,210,122,.25);--gold:#ffd27a;--red:#e0384f;--green:#1f9d6b;--text:#f3eef8;--muted:#9d93ab}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:radial-gradient(900px 500px at 10% -10%,rgba(31,157,107,.25),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(224,56,79,.22),transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .win{height:100%;display:flex;flex-direction:column;padding:14px}
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);background:#0c0912}
+  .titlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--chrome);border-bottom:1px solid var(--line)}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .d1{background:var(--red)}.d2{background:var(--gold)}.d3{background:var(--green)}
+  .tabs{display:flex;gap:6px;padding:8px 10px 0;background:var(--chrome);overflow-x:auto;scrollbar-width:none}
+  .tab{display:flex;align-items:center;gap:8px;max-width:220px;min-width:120px;padding:8px 12px;border-radius:12px 12px 0 0;background:var(--tab);color:var(--muted);font-size:13px;cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--tab-on);color:var(--text);box-shadow:inset 0 2px 0 var(--gold)}
+  .tab span{overflow:hidden;text-overflow:ellipsis;flex:1}
+  .tab button{background:none;border:0;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+  .newtab{background:none;border:0;color:var(--gold);font-size:20px;padding:0 10px;cursor:pointer}
+  .bar{display:flex;align-items:center;gap:8px;padding:10px;background:var(--tab-on)}
+  .nav{background:none;border:0;color:var(--text);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px}
+  .nav:hover{background:rgba(255,255,255,.08)}
+  .nav:disabled{opacity:.35;cursor:default}
+  .addr{flex:1;display:flex;align-items:center;gap:8px;background:#0c0912;border:1px solid var(--line);border-radius:999px;padding:0 14px;height:36px}
+  .addr input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:14px;min-width:0}
+  .lock{color:var(--green);font-size:12px}
+  .view{flex:1;position:relative;min-height:0;background:#07070b}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07070b}
+  .start{position:absolute;inset:0;overflow:auto;padding:40px 28px;text-align:center}
+  .start h1{margin:20px 0 6px;font-size:clamp(28px,4vw,44px);letter-spacing:-.02em}
+  .start h1 span{background:linear-gradient(90deg,var(--gold),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .start p{color:var(--muted);margin:0 0 26px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;max-width:880px;margin:0 auto}
+  .tile{display:block;padding:22px 16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(31,157,107,.18),rgba(224,56,79,.12));color:var(--text);text-decoration:none;font-weight:700;transition:transform .2s ease,box-shadow .2s ease}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(224,56,79,.3)}
+  .tile small{display:block;color:var(--muted);font-weight:500;margin-top:6px;font-size:12px}
+  .blocked{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted)}
+  .blocked.show{display:flex}
+  .blocked b{display:block;color:var(--gold);font-size:18px;margin-bottom:8px}
+  .status{padding:6px 14px;font-size:12px;color:var(--muted);background:var(--chrome);border-top:1px solid var(--line)}
+  @media (max-width:640px){.win{padding:0}.frame{border-radius:0;border:0}.tab{min-width:100px}}
+  @media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="frame">
+    <div class="titlebar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="bar">
+      <button class="nav" id="back" type="button" aria-label="Back">&#8592;</button>
+      <button class="nav" id="fwd" type="button" aria-label="Forward">&#8594;</button>
+      <button class="nav" id="reload" type="button" aria-label="Reload">&#8635;</button>
+      <form class="addr" id="addrForm" autocomplete="off">
+        <span class="lock">&#9679;</span>
+        <input id="addr" spellcheck="false" aria-label="Address" placeholder="Type a MiraculousHub page, e.g. songs.html">
+      </form>
+    </div>
+    <div class="view">
+      <div class="start" id="start">
+        <h1>Welcome to <span>Browser</span></h1>
+        <p>Only MiraculousHub pages open in here.</p>
+        <div class="tiles" id="tiles"></div>
+      </div>
+      <iframe id="frame" title="Page" hidden></iframe>
+      <div class="blocked" id="blocked"><div><b>Not here</b>Only MiraculousHub pages open in this browser.</div></div>
+    </div>
+    <div class="status" id="status">Ready</div>
+  </div>
+</div>
+<script>
+(function(){
+  var PAGES=[
+    {url:'index.html',name:'Home',note:'The front page'},
+    {url:'episodes.html',name:'Episodes',note:'Every episode'},
+    {url:'songs.html',name:'Songs',note:'Listen while you browse'},
+    {url:'games.html',name:'Games',note:'Coming soon'},
+    {url:'trailer.html',name:'Trailers',note:'Previews'},
+    {url:'season7.html',name:'Season 7',note:'The newest season'}
+  ];
+  var ALLOWED=/^[a-z0-9-]+\.html(\?[^#]*)?(#.*)?$/i;
+  var tabs=[],active=0;
+  var $=function(id){return document.getElementById(id)};
+  var frame=$('frame'),start=$('start'),blocked=$('blocked'),addr=$('addr'),tabsEl=$('tabs'),status=$('status');
+
+  function normalize(v){
+    v=String(v||'').trim().replace(/^https?:\/\/(www\.)?miraculoushub\.co\.uk\/?/i,'').replace(/^\/+/,'');
+    if(v===''||v==='/') return 'index.html';
+    return ALLOWED.test(v)?v:null;
+  }
+  function label(url){
+    var p=PAGES.filter(function(x){return x.url===url.split('?')[0].split('#')[0]})[0];
+    return p?p.name:url.replace(/\.html.*$/,'');
+  }
+  function newTab(url){
+    tabs.push({url:url||'',title:url?label(url):'New tab',hist:url?[url]:[],i:url?0:-1});
+    active=tabs.length-1;
+    render();
+  }
+  function go(url){
+    var t=tabs[active];
+    t.hist=t.hist.slice(0,t.i+1);t.hist.push(url);t.i=t.hist.length-1;
+    t.url=url;t.title=label(url);
+    render();
+  }
+  function close(i){
+    tabs.splice(i,1);
+    if(!tabs.length) newTab('');
+    active=Math.min(active,tabs.length-1);
+    render();
+  }
+  function render(){
+    var t=tabs[active];
+    tabsEl.innerHTML='';
+    tabs.forEach(function(tb,i){
+      var el=document.createElement('div');
+      el.className='tab'+(i===active?' on':'');
+      el.innerHTML='<span></span><button type="button" aria-label="Close tab">&times;</button>';
+      el.querySelector('span').textContent=tb.title;
+      el.addEventListener('click',function(e){
+        if(e.target.tagName==='BUTTON'){e.stopPropagation();close(i);return}
+        active=i;render();
+      });
+      tabsEl.appendChild(el);
+    });
+    var plus=document.createElement('button');
+    plus.className='newtab';plus.type='button';plus.setAttribute('aria-label','New tab');plus.innerHTML='+';
+    plus.onclick=function(){newTab('')};
+    tabsEl.appendChild(plus);
+
+    $('back').disabled=!(t.i>0);
+    $('fwd').disabled=!(t.i<t.hist.length-1);
+    addr.value=t.url?t.url:'';
+    blocked.classList.remove('show');
+    if(!t.url){
+      start.hidden=false;frame.hidden=true;frame.removeAttribute('src');
+      status.textContent='Ready';
+    }else{
+      start.hidden=true;frame.hidden=false;
+      if(frame.getAttribute('src')!==t.url) frame.src=t.url;
+      status.textContent='Opened '+t.title;
+    }
+    document.title=(t.title||'Browser')+' · Browser';
+  }
+  $('addrForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var url=normalize(addr.value);
+    if(!url){blocked.classList.add('show');frame.hidden=true;start.hidden=true;status.textContent='Blocked';return}
+    if(tabs[active].url===url){ frame.src=url; return; }
+    go(url);
+  });
+  $('back').onclick=function(){var t=tabs[active];if(t.i>0){t.i--;t.url=t.hist[t.i];t.title=label(t.url);render()}};
+  $('fwd').onclick=function(){var t=tabs[active];if(t.i<t.hist.length-1){t.i++;t.url=t.hist[t.i];t.title=label(t.url);render()}};
+  $('reload').onclick=function(){if(tabs[active].url)frame.src=tabs[active].url};
+  frame.addEventListener('load',function(){
+    try{var d=frame.contentDocument;if(d&&d.title&&tabs[active]&&tabs[active].url){tabs[active].title=d.title.split('·')[0].trim()||tabs[active].title;render()}}catch(e){}
+  });
+  $('tiles').innerHTML=PAGES.map(function(p){
+    return '<a class="tile" href="#" data-url="'+p.url+'">'+p.name+'<small>'+p.note+'</small></a>';
+  }).join('');
+  $('tiles').addEventListener('click',function(e){
+    var a=e.target.closest('a[data-url]');if(!a)return;e.preventDefault();go(a.dataset.url);
+  });
+  newTab('');
+})();
+</script>
+</body>
+</html>
