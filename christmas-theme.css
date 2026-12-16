@@ -107,6 +107,9 @@ body{background:transparent!important}
 :root.light .custom-timer-card .s7-countdown{color:#a8741b!important;text-shadow:none}
 :root.light .custom-timer-card .s7-countdown.is-delayed{color:#d7263d!important}
 
+/* Owner tag on comments */
+.owner-tag{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;color:#1a0a05;background:linear-gradient(120deg,#ffd27a,#ffb84d);box-shadow:0 0 0 1px rgba(255,210,122,.5),0 0 12px rgba(255,210,122,.35)}
+
 /* Watch page player: festive frame, gold progress and controls, a snowy glow */
 .player-stage{
   border:1px solid rgba(255,210,122,.45);
