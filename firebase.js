@@ -534,6 +534,12 @@
       html[data-character="marinette"] .pbtn:hover,html[data-character="marinette"] .pbtn:focus-visible{transform:translateY(-2px) scale(1.07)}
       html[data-character="marinette"] .player-time{background:rgba(255,255,255,.12);padding:7px 13px;border-radius:999px;color:#ffe3f1!important}
       html[data-character="marinette"] .settings-menu{background:#2a0f22!important;border:1px solid rgba(255,143,199,.4)!important;border-radius:18px!important}
+      html[data-character="marinette"] body .pbtn{width:46px!important;height:46px!important;min-width:46px!important;padding:0!important;font-size:16px!important;line-height:1!important}
+      html[data-character="marinette"] body .pbtn small{font-size:9px!important}
+      html[data-character="marinette"] body .control-row{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:0!important}
+      html[data-character="marinette"] body .player-bottom{padding:12px 14px 14px!important}
+      html[data-character="marinette"] body .player-spacer{display:none!important}
+      html[data-character="marinette"] body .player-time{font-size:12px!important;white-space:nowrap}
       html[data-character="marinette"] .player-loading-ring{border-top-color:#ff5fa2!important;border-right-color:#ffb3d9!important}`;
     document.head.appendChild(style);
   }
