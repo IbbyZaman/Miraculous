@@ -124,15 +124,18 @@
 
   const CHARACTERS = [
     { id: "ladybug", name: "Ladybug", color: "#e0384f" },
-    { id: "cat-noir", name: "Cat Noir", color: "#2b2139" },
     { id: "marinette", name: "Marinette", color: "#ff7598" },
     { id: "adrien", name: "Adrien", color: "#3f6fd1" },
+    { id: "cat-noir", name: "Cat Noir", color: "#2b2139" },
+    { id: "chrysilis", name: "Chrysilis", color: "#5b3fa0" },
+    { id: "cerise", name: "Cerise", color: "#c2185b" },
+    { id: "aglae", name: "Aglaé", color: "#d4a017" },
+    { id: "lila", name: "Lila", color: "#8e44ad" },
+    { id: "iris", name: "Iris", color: "#2b8ea8" },
     { id: "alya", name: "Alya", color: "#b8452c" },
+    { id: "rena-rouge", name: "Rena Rouge", color: "#ff6b35" },
     { id: "nino", name: "Nino", color: "#1f9d6b" },
-    { id: "chloe", name: "Chloé", color: "#e8b400" },
-    { id: "kagami", name: "Kagami", color: "#5b3fa0" },
-    { id: "luka", name: "Luka", color: "#2b8ea8" },
-    { id: "master-fu", name: "Master Fu", color: "#7a5a2e" }
+    { id: "carapace", name: "Carapace", color: "#6b8f3a" }
   ];
 
   window.MH_CHARACTERS = CHARACTERS;
