@@ -15,6 +15,17 @@ function firebaseVerificationError(reason,detail=""){
   return {error:"Sign-in verification unavailable ("+safe+(detail?": "+detail:"")+").",status:503};
 }
 async function verifyFirebaseUser(request,env){
+ // Sign-in from the MiraculousHub account system (beta): opaque mhs_ session tokens,
+ // checked against the ACCOUNTS D1 database. Firebase tokens are still accepted below.
+ const sessionAuth=/^Bearer\s+(mhs_[A-Za-z0-9_-]{20,})$/.exec(request.headers.get("Authorization")||"");
+ if(sessionAuth){
+  if(!env.ACCOUNTS)return {error:"Sign in again to manage content.",status:401};
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(sessionAuth[1]));
+  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  const row=await env.ACCOUNTS.prepare("SELECT users.uid, users.email, users.is_owner FROM sessions JOIN users ON users.uid = sessions.uid WHERE sessions.token_hash = ? AND sessions.expires_at > ?").bind(hash,Date.now()).first();
+  if(!row)return {error:"Sign in again to manage content.",status:401};
+  return {uid:row.uid,email:row.email,emailVerified:row.is_owner===1};
+ }
   const authorization=request.headers.get("Authorization")||"";
   const match=/^Bearer ([A-Za-z0-9_.-]{1,8192})$/i.exec(authorization);
   const unauthenticated={error:"Sign in again to manage content.",status:401};
