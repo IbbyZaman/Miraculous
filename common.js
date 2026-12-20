@@ -547,6 +547,12 @@
   accountModal?.querySelectorAll("[data-account-close]")
     .forEach(x => x.onclick = closeAccount);
 
+  if (!document.getElementById("accountBoxScroll")) {
+    const scrollStyle = document.createElement("style");
+    scrollStyle.id = "accountBoxScroll";
+    scrollStyle.textContent = ".account-box{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}";
+    document.head.appendChild(scrollStyle);
+  }
   const avatarPicker = document.querySelector("#avatarPicker");
   const avatarStatus = document.querySelector("#avatarStatus");
 
