@@ -56,3 +56,17 @@
   .watch-shell>.episode-comments .comment-item p{font-size:14px;line-height:1.5}
   .watch-shell>.episode-comments .comment-replies{margin-left:8px;padding-left:10px}
 }
+
+/* Phone comments: header wraps cleanly (name, time, then buttons on their own row),
+   replies get enough room to read. */
+@media (max-width:680px){
+  .episode-comments .comment-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}
+  .episode-comments .comment-top strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
+  .episode-comments .comment-top>span:not(.comment-actions){white-space:nowrap;font-size:11px}
+  .episode-comments .comment-actions{flex-basis:100%;margin-left:0;grid-column:auto;grid-row:auto;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:flex-start}
+  .episode-comments .comment-actions button{padding:4px 2px;font-size:12px}
+  .episode-comments .comment-item{padding:14px 2px}
+  .episode-comments .comment-item p{font-size:14px;line-height:1.5}
+  .episode-comments .comment-replies{margin:10px 0 0 4px;padding-left:10px}
+  .episode-comments .comment-reply{padding:10px 0}
+}
