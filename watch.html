@@ -560,6 +560,14 @@ body .simple-player .quick-overlay{display:none}
    <div class="player-loading" id="playerLoading" aria-hidden="true"><span class="player-loading-ring"></span><span class="player-loading-text">Loading</span></div>
    <button class="center-play" id="centerPlay" aria-label="Play">▶</button>
    <div class="toast" id="toast"></div>
+   <div class="clip-panel" id="clipPanel" hidden>
+    <div class="clip-head">Clip this episode</div>
+    <div class="clip-row"><button type="button" class="clip-set" id="clipSetStart">Set start</button><span id="clipStartLabel">--:--</span></div>
+    <div class="clip-row"><button type="button" class="clip-set" id="clipSetEnd">Set end</button><span id="clipEndLabel">--:--</span></div>
+    <button type="button" class="clip-go" id="clipGo" disabled>Download clip</button>
+    <p class="clip-status" id="clipStatus" aria-live="polite"></p>
+    <p class="clip-note">Clips record in real time, so a one-minute clip takes about a minute.</p>
+   </div>
    <div class="player-overlay" id="overlay">
     <div class="player-top">
       <span class="player-title" id="playerTitle">Nemesis</span>
@@ -577,6 +585,7 @@ body .simple-player .quick-overlay{display:none}
        <span class="player-time" id="time">0:00 / 0:00</span>
        <span class="player-spacer"></span>
        <button class="pbtn wide small" id="captions" aria-label="Subtitles">CC</button>
+       <button class="pbtn" id="clipBtn" aria-label="Clip part of this episode" aria-expanded="false" title="Clip">✂</button>
        <div class="settings-wrap">
         <button class="pbtn" id="settings" aria-label="Settings">⚙</button>
         <div class="settings-menu" id="settingsMenu" hidden>
@@ -1436,5 +1445,18 @@ partySync=window.MHWatchTogether.create({video:v,worker:VIDEO_WORKER,media:{path
 
 })();
 </script>
-<script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script></body>
+<script src="song-player.js?v=player-3"></script><script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script><style id="clipStyle">
+.clip-panel{position:absolute;right:12px;bottom:96px;z-index:60;width:min(280px,calc(100% - 24px));padding:14px;border-radius:16px;background:rgba(12,14,22,.94);border:1px solid rgba(255,210,122,.35);color:#f3eef8;box-shadow:0 18px 40px rgba(0,0,0,.5);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.clip-panel[hidden]{display:none}
+.clip-head{font-weight:800;margin-bottom:10px;font-size:15px}
+.clip-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:13px}
+.clip-row span{font-variant-numeric:tabular-nums;color:#ffd27a}
+.clip-set{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.clip-go{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:0;background:linear-gradient(90deg,#e0384f,#ffd27a);color:#1a0a0e;font:inherit;font-weight:800;cursor:pointer}
+.clip-go:disabled{opacity:.45;cursor:not-allowed}
+.clip-status{min-height:18px;margin:8px 0 0;font-size:12px;color:#ffd27a}
+.clip-note{margin:6px 0 0;font-size:11px;opacity:.6}
+</style>
+<script src="clip.js?v=1"></script>
+</body>
 </html>
