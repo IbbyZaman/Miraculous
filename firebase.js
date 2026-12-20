@@ -328,6 +328,19 @@
       if (!currentUser) return [];
       return (await api("/data/favourites")).items || [];
     },
+    async getCharacter() {
+      if (!currentUser) return null;
+      const result = await api("/data/profile/public");
+      const id = result.item?.character || null;
+      return CHARACTERS.some(c => c.id === id) ? id : null;
+    },
+    async setCharacter(id) {
+      requireUser();
+      if (id !== null && !CHARACTERS.some(c => c.id === id)) throw new Error("Unknown character");
+      await api("/data/profile/public", { method: "PUT", body: { character: id } });
+      if (currentUser) currentUser.character = id;
+      return id;
+    },
     async getNickname() {
       if (!currentUser) return null;
       return currentUser.nickname || null;
