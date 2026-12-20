@@ -353,9 +353,8 @@
   }
 
   function syncDiary(id) {
-    const isHome = /(^\/$|\/index\.html$)/.test(location.pathname);
     const existing = document.getElementById("mhDiary");
-    if (id !== "marinette" || !isHome) {
+    if (id !== "marinette") {
       existing?.remove();
       return;
     }
@@ -465,12 +464,119 @@
     document.body.appendChild(wrap);
   }
 
+  const MARINETTE_DESIGNS = [
+    "A bolero jacket with pink piping and tiny star buttons.",
+    "A sundress that turns into a cape when the wind picks up.",
+    "Sneakers with polka-dot laces, for rainy Paris days.",
+    "A scarf knitted from the thread left over from every outfit.",
+    "A bakery apron with a croissant pocket for the morning rush.",
+    "A ladybug-inspired hairclip that doubles as a sewing pin.",
+    "A pastel trench coat with a hood that's secretly a bag."
+  ];
+  const MARINETTE_COOKIE_AT = 5;
+
+  function injectMarinetteExtras() {
+    if (document.getElementById("mhMarinetteExtrasStyle")) return;
+    const style = document.createElement("style");
+    style.id = "mhMarinetteExtrasStyle";
+    style.textContent = `
+      html[data-character="marinette"], html[data-character="marinette"] a, html[data-character="marinette"] button{
+        cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'><path d='M12 21s-7-4.5-9.3-9C1 8.6 3.4 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.6 0 6 3.6 4.3 7C19 16.5 12 21 12 21z' fill='%23ff5fa2' stroke='white' stroke-width='1.2'/></svg>") 12 12, auto;
+      }
+      .mh-sketch{margin:22px 0;padding:18px 20px;border-radius:18px;background:#fff4fa;color:#4a1a33;border:2px dashed #ff8fc7;box-shadow:0 14px 30px rgba(255,95,162,.18);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:relative}
+      .mh-sketch .mh-sketch-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c2185b;font-weight:800;margin-bottom:6px}
+      .mh-sketch h3{margin:0 0 6px;font-size:18px;color:#4a1a33}
+      .mh-sketch p{margin:0;font-size:14px;line-height:1.5}
+      .mh-sketch::after{content:"✂";position:absolute;right:14px;top:10px;color:#ff5fa2;font-size:18px;opacity:.7}
+      .mh-thread{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(22,8,18,.82);transition:opacity .3s ease}
+      .mh-thread-spin{width:58px;height:58px;border-radius:50%;border:5px solid rgba(255,179,217,.25);border-top-color:#ff5fa2;animation:mhThreadSpin .8s linear infinite}
+      @keyframes mhThreadSpin{to{transform:rotate(360deg)}}
+      .mh-confetti{position:fixed;top:-20px;z-index:99997;width:9px;height:14px;border-radius:3px;pointer-events:none;animation:mhConfetti linear forwards}
+      @keyframes mhConfetti{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+      .marinette-stats{margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px dashed #ff8fc7;background:rgba(255,95,162,.08);font-size:14px;line-height:1.6}
+      .marinette-stats[hidden]{display:none}
+      @media (prefers-reduced-motion:reduce){.mh-thread-spin,.mh-confetti{animation-duration:.01s!important}}`;
+    document.head.appendChild(style);
+  }
+
+  function syncSketchbook(id) {
+    const isHome = /(^\/$|\/index\.html$)/.test(location.pathname);
+    const existing = document.getElementById("mhSketch");
+    if (id !== "marinette" || !isHome) { existing?.remove(); return; }
+    if (existing) return;
+    const main = document.querySelector("main");
+    if (!main) return;
+    const day = Math.floor(Date.now() / 86400000);
+    const section = document.createElement("section");
+    section.id = "mhSketch";
+    section.className = "mh-sketch";
+    section.innerHTML = `<div class="mh-sketch-kicker">Marinette's sketchbook · design of the day</div><h3></h3><p>Sketch it, sew it, wear it. Tikki approves of the pink ones.</p>`;
+    section.querySelector("h3").textContent = MARINETTE_DESIGNS[day % MARINETTE_DESIGNS.length];
+    main.insertBefore(section, main.children[1] || null);
+  }
+
+  function showThreadLoader() {
+    if (document.readyState === "complete") return;
+    const loader = document.createElement("div");
+    loader.className = "mh-thread";
+    loader.innerHTML = '<div class="mh-thread-spin" aria-label="Loading"></div>';
+    document.body.appendChild(loader);
+    const done = () => { loader.style.opacity = "0"; setTimeout(() => loader.remove(), 300); };
+    window.addEventListener("load", done, { once: true });
+    setTimeout(done, 1500);
+  }
+
+  function marinetteConfetti() {
+    const colours = ["#ff5fa2", "#ffb3d9", "#ff8fc7", "#ffffff", "#ffd6ec"];
+    for (let i = 0; i < 46; i++) {
+      const piece = document.createElement("span");
+      piece.className = "mh-confetti";
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = colours[i % colours.length];
+      piece.style.animationDuration = (1.6 + Math.random() * 1.2) + "s";
+      piece.style.animationDelay = (Math.random() * 0.4) + "s";
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 3200);
+    }
+  }
+
+  // Shows the account's croissant count (films watched) and Tikki's cookie. Called from the profile panel.
+  window.MH_MARINETTE_STATS = async function (container) {
+    if (!container) return;
+    if (!currentUser || currentUser.character !== "marinette") { container.hidden = true; container.textContent = ""; return; }
+    container.hidden = false;
+    container.textContent = "Loading your bakery…";
+    try {
+      const watched = await window.MH_CLOUD.getAllWatched();
+      const count = watched.length;
+      const cookie = count >= MARINETTE_COOKIE_AT
+        ? "🍪 Tikki's cookie unlocked!"
+        : `🍪 Unlock Tikki's cookie after ${MARINETTE_COOKIE_AT} episodes (${count}/${MARINETTE_COOKIE_AT})`;
+      container.textContent = `🥐 Croissants baked: ${count}. ${cookie}`;
+    } catch {
+      container.textContent = "Could not load your bakery stats.";
+    }
+  };
+
+  async function refreshCharacter() {
+    if (!currentUser) return null;
+    const profile = await api("/data/profile/public");
+    const id = profile.item?.character || null;
+    const valid = findCharacter(id) ? id : null;
+    currentUser.character = valid;
+    applyCharacterTheme(valid);
+    return valid;
+  }
+
   function applyCharacterTheme(id) {
     injectThemeStyle();
+    injectMarinetteExtras();
     if (id) document.documentElement.dataset.character = id;
     else delete document.documentElement.dataset.character;
+    try { if (id) localStorage.setItem("mh-character", id); else localStorage.removeItem("mh-character"); } catch {}
     syncDiary(id);
     syncYoyo(id);
+    syncSketchbook(id);
   }
 
   window.MH_AUTH = {
@@ -478,6 +584,10 @@
       const result = await api("/auth/login", { method: "POST", body: { email, password } });
       setToken(result.token);
       setUser(result.user);
+      try {
+        const character = await refreshCharacter();
+        if (character === "marinette") marinetteConfetti();
+      } catch {}
       return currentUser;
     },
     async signUp(email, password) {
@@ -519,13 +629,7 @@
       } catch {}
     }
     if (currentUser) {
-      try {
-        const profile = await api("/data/profile/public");
-        const id = profile.item?.character || null;
-        const valid = findCharacter(id) ? id : null;
-        currentUser.character = valid;
-        applyCharacterTheme(valid);
-      } catch {}
+      try { await refreshCharacter(); } catch {}
     }
     window.MH_USER = currentUser;
     window.dispatchEvent(new CustomEvent("mh-auth-changed", { detail: currentUser }));
@@ -680,6 +784,16 @@
       }, REPLY_POLL_MS);
     }
   };
+
+  // Apply the theme from the last visit straight away, before the account check finishes.
+  try {
+    const remembered = localStorage.getItem("mh-character");
+    if (remembered && findCharacter(remembered)) {
+      const apply = () => { applyCharacterTheme(remembered); if (remembered === "marinette") showThreadLoader(); };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, { once: true });
+      else apply();
+    }
+  } catch {}
 
   window.MH_FIREBASE_READY = window.MH_AUTH_READY.then(() => {
     window.dispatchEvent(new Event("mh-firebase-ready"));

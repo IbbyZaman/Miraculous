@@ -391,6 +391,7 @@
         <p class="account-label">Your avatar</p>
         <div class="avatar-picker" id="avatarPicker" aria-label="Choose your avatar"></div>
         <p class="account-note" id="avatarStatus" aria-live="polite"></p>
+        <div class="marinette-stats" id="marinetteStats" hidden></div>
         <button class="auth-switch account-signout" id="accountSignOut" type="button">Sign out</button>
       </div>
     </div>`;
@@ -599,6 +600,7 @@
     if (window.MH_CLOUD?.getCharacter) {
       try { renderAvatarPicker(await window.MH_CLOUD.getCharacter()); } catch { renderAvatarPicker(null); }
     }
+    if (window.MH_MARINETTE_STATS) window.MH_MARINETTE_STATS(document.querySelector("#marinetteStats"));
 
     if (options.focusNickname) setTimeout(() => accountNickname?.focus(), 0);
   };
