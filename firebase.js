@@ -55,6 +55,7 @@
 
   function setUser(user) {
     currentUser = makeUser(user);
+    if (!user) applyCharacterTheme(null);
     window.MH_USER = currentUser;
     window.dispatchEvent(new CustomEvent("mh-auth-changed", { detail: currentUser }));
   }
@@ -282,6 +283,34 @@
     document.body.appendChild(overlay);
   }
 
+  // Each character can recolour the site. Marinette = pink.
+  function injectThemeStyle() {
+    if (document.getElementById("mhCharacterThemeStyle")) return;
+    const style = document.createElement("style");
+    style.id = "mhCharacterThemeStyle";
+    style.textContent = `
+      html[data-character="marinette"]{
+        --bg:#160812; --bg2:#1f0c1a;
+        --line:rgba(255,143,199,.22); --line-strong:rgba(255,143,199,.38);
+        --pink:#ff5fa2; --rose:#ffb3d9; --violet:#ff8fc7; --blue:#ffc2e6; --mint:#ffd6ec;
+        --xmas-gold:#ffb3d9; --xmas-red:#ff5fa2; --xmas-green:#ff8fc7;
+      }
+      html[data-character="marinette"] body{
+        background-image:
+          radial-gradient(900px 520px at 12% -10%, rgba(255,95,162,.26), transparent 62%),
+          radial-gradient(820px 520px at 100% 0%, rgba(255,179,217,.18), transparent 62%) !important;
+      }
+      html[data-character="marinette"] .brand-text span{color:#ffb3d9}
+      html[data-character="marinette"] .comment-avatar{box-shadow:0 0 0 2px rgba(255,179,217,.45)}`;
+    document.head.appendChild(style);
+  }
+
+  function applyCharacterTheme(id) {
+    injectThemeStyle();
+    if (id) document.documentElement.dataset.character = id;
+    else delete document.documentElement.dataset.character;
+  }
+
   window.MH_AUTH = {
     async signIn(email, password) {
       const result = await api("/auth/login", { method: "POST", body: { email, password } });
@@ -325,6 +354,15 @@
         const result = await api("/auth/me");
         if (result.user) currentUser = makeUser(result.user);
         else setToken(null);
+      } catch {}
+    }
+    if (currentUser) {
+      try {
+        const profile = await api("/data/profile/public");
+        const id = profile.item?.character || null;
+        const valid = findCharacter(id) ? id : null;
+        currentUser.character = valid;
+        applyCharacterTheme(valid);
       } catch {}
     }
     window.MH_USER = currentUser;
@@ -425,6 +463,7 @@
       if (id !== null && !findCharacter(id)) throw new Error("Unknown character");
       await api("/data/profile/public", { method: "PUT", body: { character: id } });
       if (currentUser) currentUser.character = id;
+      applyCharacterTheme(id);
       return id;
     },
     async getNickname() {
