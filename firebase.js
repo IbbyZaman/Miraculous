@@ -395,11 +395,82 @@
     document.body.appendChild(wrap);
   }
 
+  const YOYO_LINKS = [
+    { href: "index.html", label: "Home" },
+    { href: "episodes.html", label: "Episodes" },
+    { href: "songs.html", label: "Songs" },
+    { href: "games.html", label: "Games" },
+    { href: "gc.html", label: "Miraculous GC" },
+    { href: "trailer.html", label: "Trailers" },
+    { href: "season7.html", label: "Season 7" },
+    { href: "app.html", label: "Apps" }
+  ];
+
+  function injectYoyoStyle() {
+    if (document.getElementById("mhYoyoStyle")) return;
+    const style = document.createElement("style");
+    style.id = "mhYoyoStyle";
+    style.textContent = `
+      .mh-yoyo{position:fixed;right:16px;bottom:96px;z-index:9001;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      .mh-yoyo-toggle{width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+      .mh-yoyo-toggle svg{width:100%;height:100%;display:block;transform-origin:50% 50%;transition:transform .4s ease}
+      .mh-yoyo-toggle:hover svg,.mh-yoyo-toggle:focus-visible svg{animation:mhYoyoSpin 1.1s linear infinite}
+      .mh-yoyo-toggle[aria-expanded="true"] svg{animation:mhYoyoSpin .8s ease-out 1}
+      .mh-yoyo-menu{position:absolute;right:0;bottom:76px;width:min(240px,calc(100vw - 32px));padding:10px;border-radius:18px;background:#1d0808;border:1px solid rgba(224,56,79,.45);box-shadow:0 18px 40px rgba(0,0,0,.5);display:grid;gap:4px;transform-origin:bottom right;animation:mhYoyoIn .22s ease}
+      .mh-yoyo-menu[hidden]{display:none}
+      .mh-yoyo-menu a{display:block;padding:10px 12px;border-radius:12px;color:#fff;text-decoration:none;font-size:14px;font-weight:700}
+      .mh-yoyo-menu a:hover,.mh-yoyo-menu a:focus-visible{background:rgba(224,56,79,.25);outline:none}
+      @keyframes mhYoyoSpin{to{transform:rotate(360deg)}}
+      @keyframes mhYoyoIn{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){.mh-yoyo-toggle svg,.mh-yoyo-menu{animation:none!important}}`;
+    document.head.appendChild(style);
+  }
+
+  function syncYoyo(id) {
+    const existing = document.getElementById("mhYoyo");
+    if (id !== "ladybug") {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    injectYoyoStyle();
+    const wrap = document.createElement("div");
+    wrap.id = "mhYoyo";
+    wrap.className = "mh-yoyo";
+    const here = location.pathname.split("/").pop() || "index.html";
+    wrap.innerHTML = `
+      <nav class="mh-yoyo-menu" aria-label="Site navigation" hidden>
+        ${YOYO_LINKS.map(link => `<a href="${link.href}"${link.href === here ? ' aria-current="page"' : ""}>${link.label}</a>`).join("")}
+      </nav>
+      <button class="mh-yoyo-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mhYoyoMenu">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <line x1="32" y1="0" x2="32" y2="18" stroke="#f3eef8" stroke-width="1.6" opacity=".7"/>
+          <circle cx="32" cy="36" r="26" fill="#c62828"/>
+          <circle cx="32" cy="36" r="22" fill="#e0384f"/>
+          <circle cx="32" cy="36" r="8" fill="#2b2139"/>
+          <circle cx="32" cy="36" r="3" fill="#f3eef8" opacity=".85"/>
+        </svg>
+      </button>`;
+    const menu = wrap.querySelector(".mh-yoyo-menu");
+    menu.id = "mhYoyoMenu";
+    const toggle = wrap.querySelector(".mh-yoyo-toggle");
+    toggle.addEventListener("click", () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !menu.hidden) { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
+    });
+    document.body.appendChild(wrap);
+  }
+
   function applyCharacterTheme(id) {
     injectThemeStyle();
     if (id) document.documentElement.dataset.character = id;
     else delete document.documentElement.dataset.character;
     syncDiary(id);
+    syncYoyo(id);
   }
 
   window.MH_AUTH = {
