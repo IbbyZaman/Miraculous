@@ -305,10 +305,81 @@
     document.head.appendChild(style);
   }
 
+  const DIARY_PAGES = [
+    { title: "Sketchbook day", text: "Designed three new outfits before breakfast. Tikki says the red one is too loud. She might be right." },
+    { title: "Bakery shift", text: "Helped Papa with the croissants. Flour on my nose again. Nobody told me, but I'm sure someone noticed." },
+    { title: "Fencing practice", text: "Lost to Chloé, won the rematch. Good footwork matters more than shouting, I keep telling myself." },
+    { title: "Late night", text: "Homework is done. The sewing machine is not. A tiny sleeve is still waiting for its other half." },
+    { title: "Sunday plans", text: "Movie with Alya and Nino. We are picking the snacks. Tikki has already claimed the cookies." }
+  ];
+
+  function injectDiaryStyle() {
+    if (document.getElementById("mhDiaryStyle")) return;
+    const style = document.createElement("style");
+    style.id = "mhDiaryStyle";
+    style.textContent = `
+      .mh-diary{position:fixed;right:14px;bottom:14px;z-index:9000;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      .mh-diary-toggle{width:64px;height:64px;border:0;border-radius:18px;background:linear-gradient(160deg,#ff5fa2,#ffb3d9);box-shadow:0 12px 28px rgba(255,95,162,.45);cursor:pointer;display:grid;place-items:center;font-size:30px;transform:rotate(-6deg);transition:transform .2s ease}
+      .mh-diary-toggle:hover{transform:rotate(0deg) scale(1.05)}
+      .mh-diary-panel{position:absolute;right:0;bottom:76px;width:min(280px,calc(100vw - 28px));padding:16px 16px 14px;border-radius:18px;background:#fff7fb;color:#4a1a33;box-shadow:0 18px 40px rgba(0,0,0,.35);border:2px dashed #ff8fc7;transform-origin:bottom right;animation:mhDiaryIn .25s ease}
+      .mh-diary-panel[hidden]{display:none}
+      .mh-diary-panel h3{margin:0 0 4px;font-size:16px;color:#c2185b}
+      .mh-diary-panel .mh-diary-date{font-size:11px;color:#9a4a72;margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
+      .mh-diary-panel p{margin:0 0 12px;font-size:14px;line-height:1.5}
+      .mh-diary-next{border:0;border-radius:999px;padding:7px 14px;background:#ff5fa2;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+      @keyframes mhDiaryIn{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){.mh-diary-panel{animation:none}}`;
+    document.head.appendChild(style);
+  }
+
+  function syncDiary(id) {
+    const isHome = /(^\/$|\/index\.html$)/.test(location.pathname);
+    const existing = document.getElementById("mhDiary");
+    if (id !== "marinette" || !isHome) {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    injectDiaryStyle();
+    let page = Math.floor(Math.random() * DIARY_PAGES.length);
+    const wrap = document.createElement("div");
+    wrap.id = "mhDiary";
+    wrap.className = "mh-diary";
+    wrap.innerHTML = `
+      <div class="mh-diary-panel" hidden>
+        <h3>Marinette's Diary</h3>
+        <div class="mh-diary-date"></div>
+        <h4 class="mh-diary-title" style="margin:0 0 6px;font-size:14px"></h4>
+        <p class="mh-diary-text"></p>
+        <button class="mh-diary-next" type="button">Next page</button>
+      </div>
+      <button class="mh-diary-toggle" type="button" aria-label="Open Marinette's diary" aria-expanded="false">📔</button>`;
+    const panel = wrap.querySelector(".mh-diary-panel");
+    const toggle = wrap.querySelector(".mh-diary-toggle");
+    const show = () => {
+      const entry = DIARY_PAGES[page];
+      wrap.querySelector(".mh-diary-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+      wrap.querySelector(".mh-diary-title").textContent = entry.title;
+      wrap.querySelector(".mh-diary-text").textContent = entry.text;
+    };
+    toggle.addEventListener("click", () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) show();
+    });
+    wrap.querySelector(".mh-diary-next").addEventListener("click", () => {
+      page = (page + 1) % DIARY_PAGES.length;
+      show();
+    });
+    document.body.appendChild(wrap);
+  }
+
   function applyCharacterTheme(id) {
     injectThemeStyle();
     if (id) document.documentElement.dataset.character = id;
     else delete document.documentElement.dataset.character;
+    syncDiary(id);
   }
 
   window.MH_AUTH = {
