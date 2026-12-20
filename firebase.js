@@ -125,7 +125,7 @@
   // Characters are grouped. Each group has one or more forms; a person picks one form.
   const CHARACTERS = [
     { id: "ladybug", name: "Ladybug", color: "#e0384f", forms: [
-      { id: "ladybug", name: "Ladybug" }, { id: "marinette", name: "Marinette" } ] },
+      { id: "ladybug", name: "Ladybug", image: "avatars/ladybug.webp" }, { id: "marinette", name: "Marinette", image: "avatars/marinette.webp" } ] },
     { id: "cat-noir", name: "Cat Noir", color: "#2b2139", forms: [
       { id: "cat-noir", name: "Cat Noir" }, { id: "adrien", name: "Adrien" } ] },
     { id: "chrysilis", name: "Chrysilis", color: "#5b3fa0", forms: [ { id: "chrysilis", name: "Chrysilis" } ] },
@@ -162,6 +162,7 @@
       .mhcc-tile[aria-pressed="true"]{outline:2px solid #ffd27a;outline-offset:2px}
       .mhcc-tile:disabled{opacity:.6;cursor:wait}
       .mhcc-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font-size:20px;font-weight:800}
+      .mhcc-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
       .mhcc-back{grid-column:1/-1;justify-self:start;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,210,122,.35);background:none;color:#ffd27a;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
     `;
     document.head.appendChild(style);
@@ -174,7 +175,7 @@
     const selected = findCharacter(selectedId);
     let openGroup = null;
 
-    const tile = (label, color, pressed, handler) => {
+    const tile = (label, color, pressed, handler, image) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "mhcc-tile";
@@ -182,7 +183,17 @@
       const badge = document.createElement("span");
       badge.className = "mhcc-badge";
       badge.style.background = `linear-gradient(160deg, ${color}, #1a1426)`;
-      badge.textContent = label.charAt(0).toUpperCase();
+      if (image) {
+        const img = document.createElement("img");
+        img.src = image;
+        img.alt = "";
+        img.loading = "lazy";
+        img.className = "mhcc-img";
+        badge.textContent = "";
+        badge.appendChild(img);
+      } else {
+        badge.textContent = label.charAt(0).toUpperCase();
+      }
       button.appendChild(badge);
       button.appendChild(document.createTextNode(label));
       button.addEventListener("click", handler);
@@ -201,7 +212,7 @@
         back.addEventListener("click", () => { openGroup = null; draw(); });
         grid.appendChild(back);
         openGroup.forms.forEach(form => {
-          grid.appendChild(tile(form.name, openGroup.color, selectedId === form.id, () => choose(form.id, grid)));
+          grid.appendChild(tile(form.name, openGroup.color, selectedId === form.id, () => choose(form.id, grid), form.image));
         });
       } else {
         if (options.allowNone) {
@@ -209,10 +220,11 @@
         }
         CHARACTERS.forEach(group => {
           const pressed = !!selected && selected.group.id === group.id;
+          const single = group.forms.length === 1 ? group.forms[0] : null;
           grid.appendChild(tile(group.name, group.color, pressed, () => {
-            if (group.forms.length === 1) choose(group.forms[0].id, grid);
+            if (single) choose(single.id, grid);
             else { openGroup = group; draw(); }
-          }));
+          }, single?.image));
         });
       }
       container.appendChild(grid);
