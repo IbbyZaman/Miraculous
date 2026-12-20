@@ -495,7 +495,30 @@
       @keyframes mhConfetti{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
       .marinette-stats{margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px dashed #ff8fc7;background:rgba(255,95,162,.08);font-size:14px;line-height:1.6}
       .marinette-stats[hidden]{display:none}
-      @media (prefers-reduced-motion:reduce){.mh-thread-spin,.mh-confetti{animation-duration:.01s!important}}`;
+      @media (prefers-reduced-motion:reduce){.mh-thread-spin,.mh-confetti{animation-duration:.01s!important}}
+
+      /* Marinette's watch page and player */
+      html[data-character="marinette"] .player{box-shadow:0 0 0 2px rgba(255,95,162,.55),0 22px 60px rgba(255,95,162,.25)!important;border-radius:20px}
+      html[data-character="marinette"] .progress-current{background:linear-gradient(90deg,#ff8fc7,#ff5fa2)!important;box-shadow:0 0 12px rgba(255,95,162,.6)}
+      html[data-character="marinette"] .progress-knob{width:18px!important;height:18px!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7-4.5-9.3-9C1 8.6 3.4 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.6 0 6 3.6 4.3 7C19 16.5 12 21 12 21z' fill='%23ff5fa2' stroke='white' stroke-width='1.4'/></svg>")  center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+      html[data-character="marinette"] .player-time{color:#ffb3d9!important}
+      html[data-character="marinette"] .player-title::before{content:"🎀 ";color:#ffb3d9}
+      html[data-character="marinette"] .player-top::after{content:"";display:inline-block;width:34px;height:20px;margin-left:10px;vertical-align:middle;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'><path d='M20 12 L4 2 L4 22 Z M20 12 L36 2 L36 22 Z' fill='%23ff5fa2' stroke='white' stroke-width='1'/><circle cx='20' cy='12' r='3.5' fill='%23ffb3d9'/></svg>") center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+      html[data-character="marinette"] .watch-shell .episode-comments{border-color:rgba(255,95,162,.35)!important}
+      html[data-character="marinette"] .watch-shell .comment-item{border-bottom-color:rgba(255,95,162,.18)}
+
+      /* Marinette's thumbnails: pink ribbon and bow on the card strips */
+      html[data-character="marinette"] .episode-library-card .card-info,
+      html[data-character="marinette"] #latestGrid .card-info{
+        background:linear-gradient(90deg,transparent calc(50% - 5px),#ffb3d9 calc(50% - 5px),#ffb3d9 calc(50% + 5px),transparent calc(50% + 5px)),linear-gradient(180deg,#ff5fa2,#b0236a)!important;
+        border-top:3px solid #ffb3d9;position:relative;
+      }
+      html[data-character="marinette"] .episode-library-card .card-info::before,
+      html[data-character="marinette"] #latestGrid .card-info::before{
+        content:"";position:absolute;left:50%;top:-14px;width:40px;height:24px;transform:translateX(-50%);background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'><path d='M20 12 L4 2 L4 22 Z M20 12 L36 2 L36 22 Z' fill='%23ff5fa2' stroke='white' stroke-width='1'/><circle cx='20' cy='12' r='3.5' fill='%23ffb3d9'/></svg>") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+      }
+      html[data-character="marinette"] .episode-library-card .card-info h3{color:#fff}
+      html[data-character="marinette"] .episode-library-card .card-info p{color:rgba(255,236,246,.95)!important}`;
     document.head.appendChild(style);
   }
 
