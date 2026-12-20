@@ -557,42 +557,17 @@
   const avatarStatus = document.querySelector("#avatarStatus");
 
   function renderAvatarPicker(selectedId){
-    if (!avatarPicker || !window.MH_CHARACTERS) return;
-    if (!document.getElementById("avatarPickerStyle")) {
-      const style = document.createElement("style");
-      style.id = "avatarPickerStyle";
-      style.textContent = `
-        .avatar-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 4px}
-        .avatar-picker button{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1px solid rgba(255,210,122,.22);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-        .avatar-picker button span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:17px;font-weight:800}
-        .avatar-picker button[aria-pressed="true"]{outline:2px solid #ffd27a;outline-offset:2px}
-        .avatar-picker button:disabled{opacity:.6;cursor:wait}`;
-      document.head.appendChild(style);
-    }
-    avatarPicker.replaceChildren();
-    const options = [{ id: null, name: "None", color: "#3a3350" }, ...window.MH_CHARACTERS];
-    options.forEach(option => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("aria-pressed", String((option.id || null) === (selectedId || null)));
-      const badge = document.createElement("span");
-      badge.style.background = `linear-gradient(160deg, ${option.color}, #1a1426)`;
-      badge.textContent = option.id ? option.name.charAt(0) : "–";
-      button.appendChild(badge);
-      button.appendChild(document.createTextNode(option.name));
-      button.addEventListener("click", async () => {
-        avatarPicker.querySelectorAll("button").forEach(b => { b.disabled = true; });
-        try {
-          await window.MH_CLOUD.setCharacter(option.id);
-          if (avatarStatus) { avatarStatus.style.color = "#71e7b8"; avatarStatus.textContent = "Avatar saved."; }
-          renderAvatarPicker(option.id);
-        } catch (error) {
-          if (avatarStatus) { avatarStatus.style.color = ""; avatarStatus.textContent = error?.message || "Could not save your avatar."; }
-          renderAvatarPicker(selectedId);
-        }
-      });
-      avatarPicker.appendChild(button);
-    });
+    if (!avatarPicker || !window.MH_RENDER_CHARACTERS) return;
+    window.MH_RENDER_CHARACTERS(avatarPicker, selectedId, async id => {
+      try {
+        await window.MH_CLOUD.setCharacter(id);
+        if (avatarStatus) { avatarStatus.style.color = "#71e7b8"; avatarStatus.textContent = "Avatar saved."; }
+        renderAvatarPicker(id);
+      } catch (error) {
+        if (avatarStatus) { avatarStatus.style.color = ""; avatarStatus.textContent = error?.message || "Could not save your avatar."; }
+        renderAvatarPicker(selectedId);
+      }
+    }, { allowNone: true });
   }
 
   window.mhOpenAccount = async function(options = {}){

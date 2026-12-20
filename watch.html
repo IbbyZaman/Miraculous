@@ -671,7 +671,7 @@ body .simple-player .quick-overlay{display:none}
 </dialog>
 <script src="watch-together.js?v=aot-party-1"></script>
 <script src="downloads.js?v=trailer-custom-1"></script>
-<script src="data.js?v=s5-all-thumbnails-1"></script><script src="site-config.js?v=interruption-removed-20261031"></script><script src="season7-data.js?v=banner-fix-1"></script><script src="catalog.js?v=banner-fix-1"></script><script src="anime-data.js?v=black-clover-player-2"></script><script src="firebase.js?v=chars-2"></script><script src="notifications.js?v=1"></script><script src="common.js?v=chars-2"></script><script src="motion.js?v=nav-alignment-v4-1"></script><script src="playback-sync.js?v=account-v4-1"></script>
+<script src="data.js?v=s5-all-thumbnails-1"></script><script src="site-config.js?v=interruption-removed-20261031"></script><script src="season7-data.js?v=banner-fix-1"></script><script src="catalog.js?v=banner-fix-1"></script><script src="anime-data.js?v=black-clover-player-2"></script><script src="firebase.js?v=groups-1"></script><script src="notifications.js?v=1"></script><script src="common.js?v=groups-1"></script><script src="motion.js?v=nav-alignment-v4-1"></script><script src="playback-sync.js?v=account-v4-1"></script>
 <script>
 (async()=>{await window.MH_CATALOG_READY;
 
@@ -808,11 +808,11 @@ document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("repo
   }[ch]));
 
   function avatarHtml(comment){
-    const list=window.MH_CHARACTERS||[];
-    const character=list.find(c=>c.id===comment.authorCharacter);
-    const letter=(character?character.name:(comment.authorNickname||"?")).charAt(0).toUpperCase();
-    const color=character?character.color:"#3a3350";
-    return `<span class="comment-avatar" title="${escapeHtml(character?character.name:"")}" style="background:linear-gradient(160deg,${color},#1a1426)">${escapeHtml(letter)}</span>`;
+    const found=window.MH_FIND_CHARACTER?window.MH_FIND_CHARACTER(comment.authorCharacter):null;
+    const name=found?found.form.name:(comment.authorNickname||"?");
+    const letter=name.charAt(0).toUpperCase();
+    const color=found?found.group.color:"#3a3350";
+    return `<span class="comment-avatar" title="${escapeHtml(found?found.form.name:"")}" style="background:linear-gradient(160deg,${color},#1a1426)">${escapeHtml(letter)}</span>`;
   }
   function formatCommentTime(value){
     const date=value?.toDate?.();

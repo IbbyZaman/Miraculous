@@ -122,81 +122,152 @@
   window.MH_FIREBASE = null;
   window.MH_FIREBASE_ERROR = null;
 
+  // Characters are grouped. Each group has one or more forms; a person picks one form.
   const CHARACTERS = [
-    { id: "ladybug", name: "Ladybug", color: "#e0384f" },
-    { id: "marinette", name: "Marinette", color: "#ff7598" },
-    { id: "adrien", name: "Adrien", color: "#3f6fd1" },
-    { id: "cat-noir", name: "Cat Noir", color: "#2b2139" },
-    { id: "chrysilis", name: "Chrysilis", color: "#5b3fa0" },
-    { id: "cerise", name: "Cerise", color: "#c2185b" },
-    { id: "aglae", name: "Aglaé", color: "#d4a017" },
-    { id: "lila", name: "Lila", color: "#8e44ad" },
-    { id: "iris", name: "Iris", color: "#2b8ea8" },
-    { id: "alya", name: "Alya", color: "#b8452c" },
-    { id: "rena-rouge", name: "Rena Rouge", color: "#ff6b35" },
-    { id: "nino", name: "Nino", color: "#1f9d6b" },
-    { id: "carapace", name: "Carapace", color: "#6b8f3a" }
+    { id: "ladybug", name: "Ladybug", color: "#e0384f", forms: [
+      { id: "ladybug", name: "Ladybug" }, { id: "marinette", name: "Marinette" } ] },
+    { id: "cat-noir", name: "Cat Noir", color: "#2b2139", forms: [
+      { id: "cat-noir", name: "Cat Noir" }, { id: "adrien", name: "Adrien" } ] },
+    { id: "chrysilis", name: "Chrysilis", color: "#5b3fa0", forms: [ { id: "chrysilis", name: "Chrysilis" } ] },
+    { id: "cerise", name: "Cerise", color: "#c2185b", forms: [ { id: "cerise", name: "Cerise" } ] },
+    { id: "aglae", name: "Aglaé", color: "#d4a017", forms: [ { id: "aglae", name: "Aglaé" } ] },
+    { id: "lila", name: "Lila", color: "#8e44ad", forms: [ { id: "lila", name: "Lila" } ] },
+    { id: "iris", name: "Iris", color: "#2b8ea8", forms: [ { id: "iris", name: "Iris" } ] },
+    { id: "alya", name: "Alya", color: "#b8452c", forms: [
+      { id: "alya", name: "Alya" }, { id: "rena-rouge", name: "Rena Rouge" } ] },
+    { id: "nino", name: "Nino", color: "#1f9d6b", forms: [
+      { id: "nino", name: "Nino" }, { id: "carapace", name: "Carapace" } ] }
   ];
 
+  function findCharacter(id) {
+    if (!id) return null;
+    for (const group of CHARACTERS) {
+      const form = group.forms.find(f => f.id === id);
+      if (form) return { group, form };
+    }
+    return null;
+  }
+
   window.MH_CHARACTERS = CHARACTERS;
+  window.MH_FIND_CHARACTER = findCharacter;
+
+  function injectCharacterStyle() {
+    if (document.getElementById("mhCharacterStyle")) return;
+    const style = document.createElement("style");
+    style.id = "mhCharacterStyle";
+    style.textContent = `
+      .mhcc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+      .mhcc-tile{display:grid;justify-items:center;gap:7px;padding:14px 8px;border-radius:16px;border:1px solid rgba(255,210,122,.22);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+      .mhcc-tile:hover,.mhcc-tile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.35);outline:2px solid #ffd27a;outline-offset:2px}
+      .mhcc-tile[aria-pressed="true"]{outline:2px solid #ffd27a;outline-offset:2px}
+      .mhcc-tile:disabled{opacity:.6;cursor:wait}
+      .mhcc-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font-size:20px;font-weight:800}
+      .mhcc-back{grid-column:1/-1;justify-self:start;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,210,122,.35);background:none;color:#ffd27a;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Shows the groups, then the forms of a chosen group. onChoose(formId or null).
+  function renderCharacterChoices(container, selectedId, onChoose, options = {}) {
+    if (!container) return;
+    injectCharacterStyle();
+    const selected = findCharacter(selectedId);
+    let openGroup = null;
+
+    const tile = (label, color, pressed, handler) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mhcc-tile";
+      button.setAttribute("aria-pressed", String(pressed));
+      const badge = document.createElement("span");
+      badge.className = "mhcc-badge";
+      badge.style.background = `linear-gradient(160deg, ${color}, #1a1426)`;
+      badge.textContent = label.charAt(0).toUpperCase();
+      button.appendChild(badge);
+      button.appendChild(document.createTextNode(label));
+      button.addEventListener("click", handler);
+      return button;
+    };
+
+    const draw = () => {
+      container.replaceChildren();
+      const grid = document.createElement("div");
+      grid.className = "mhcc-grid";
+      if (openGroup) {
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "mhcc-back";
+        back.textContent = "← All characters";
+        back.addEventListener("click", () => { openGroup = null; draw(); });
+        grid.appendChild(back);
+        openGroup.forms.forEach(form => {
+          grid.appendChild(tile(form.name, openGroup.color, selectedId === form.id, () => choose(form.id, grid)));
+        });
+      } else {
+        if (options.allowNone) {
+          grid.appendChild(tile("None", "#3a3350", !selectedId, () => choose(null, grid)));
+        }
+        CHARACTERS.forEach(group => {
+          const pressed = !!selected && selected.group.id === group.id;
+          grid.appendChild(tile(group.name, group.color, pressed, () => {
+            if (group.forms.length === 1) choose(group.forms[0].id, grid);
+            else { openGroup = group; draw(); }
+          }));
+        });
+      }
+      container.appendChild(grid);
+    };
+
+    const choose = (id, grid) => {
+      grid.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      Promise.resolve(onChoose(id)).catch(() => {
+        grid.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      });
+    };
+
+    draw();
+  }
+  window.MH_RENDER_CHARACTERS = renderCharacterChoices;
 
   function showCharacterPicker() {
     if (document.getElementById("mhCharacterPicker")) return;
-    if (!document.getElementById("mhCharacterPickerStyle")) {
-      const style = document.createElement("style");
-      style.id = "mhCharacterPickerStyle";
-      style.textContent = `
-        #mhCharacterPicker{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(5,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-        #mhCharacterPicker .mhcp-card{width:min(520px,100%);max-height:92vh;overflow:auto;padding:24px;border-radius:22px;border:1px solid rgba(255,210,122,.3);background:#14101e;color:#f3eef8;box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-        #mhCharacterPicker h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
-        #mhCharacterPicker p{margin:0 0 18px;color:#b9b0c8;font-size:14px}
-        #mhCharacterPicker .mhcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-        #mhCharacterPicker .mhcp-char{border:1px solid rgba(255,210,122,.22);border-radius:16px;padding:16px 10px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
-        #mhCharacterPicker .mhcp-char:hover,#mhCharacterPicker .mhcp-char:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.4);outline:2px solid #ffd27a;outline-offset:2px}
-        #mhCharacterPicker .mhcp-char span{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;background:rgba(255,255,255,.14);font-size:22px;font-weight:800}
-        #mhCharacterPicker .mhcp-skip{margin-top:16px;width:100%;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:none;color:#b9b0c8;font:inherit;font-size:14px;cursor:pointer}
-        #mhCharacterPicker .mhcp-error{color:#ff8a98;font-size:13px;min-height:18px;margin:10px 0 0}
-      `;
-      document.head.appendChild(style);
-    }
     const overlay = document.createElement("div");
     overlay.id = "mhCharacterPicker";
     overlay.innerHTML = `<div class="mhcp-card" role="dialog" aria-modal="true" aria-labelledby="mhcpTitle">
       <h2 id="mhcpTitle">Choose your Miraculous character</h2>
       <p>Pick the hero you're most like. You can change this later.</p>
-      <div class="mhcp-grid"></div>
+      <div class="mhcp-area"></div>
       <p class="mhcp-error" role="alert"></p>
       <button class="mhcp-skip" type="button">Skip for now</button>
     </div>`;
-    const grid = overlay.querySelector(".mhcp-grid");
+    if (!document.getElementById("mhCharacterPickerStyle")) {
+      const style = document.createElement("style");
+      style.id = "mhCharacterPickerStyle";
+      style.textContent = `
+        #mhCharacterPicker{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(5,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        #mhCharacterPicker .mhcp-card{width:min(560px,100%);max-height:92vh;overflow:auto;padding:24px;border-radius:22px;border:1px solid rgba(255,210,122,.3);background:#14101e;color:#f3eef8;box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+        #mhCharacterPicker h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+        #mhCharacterPicker p{margin:0 0 18px;color:#b9b0c8;font-size:14px}
+        #mhCharacterPicker .mhcp-skip{margin-top:16px;width:100%;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:none;color:#b9b0c8;font:inherit;font-size:14px;cursor:pointer}
+        #mhCharacterPicker .mhcp-error{color:#ff8a98;font-size:13px;min-height:18px;margin:10px 0 0}`;
+      document.head.appendChild(style);
+    }
+    const area = overlay.querySelector(".mhcp-area");
     const error = overlay.querySelector(".mhcp-error");
     const close = () => overlay.remove();
-    CHARACTERS.forEach(character => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "mhcp-char";
-      button.style.background = `linear-gradient(160deg, ${character.color}, #1a1426)`;
-      const badge = document.createElement("span");
-      badge.textContent = character.name.charAt(0);
-      button.appendChild(badge);
-      button.appendChild(document.createTextNode(character.name));
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        try {
-          await api("/data/profile/public", { method: "PUT", body: { character: character.id } });
-          if (currentUser) currentUser.character = character.id;
-          close();
-        } catch {
-          button.disabled = false;
-          error.textContent = "Could not save your character. Try again.";
-        }
-      });
-      grid.appendChild(button);
+    renderCharacterChoices(area, null, async id => {
+      try {
+        await api("/data/profile/public", { method: "PUT", body: { character: id } });
+        if (currentUser) currentUser.character = id;
+        close();
+      } catch {
+        error.textContent = "Could not save your character. Try again.";
+        throw new Error("save failed");
+      }
     });
     overlay.querySelector(".mhcp-skip").addEventListener("click", close);
     overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
     document.body.appendChild(overlay);
-    grid.querySelector("button")?.focus();
   }
 
   window.MH_AUTH = {
@@ -335,11 +406,11 @@
       if (!currentUser) return null;
       const result = await api("/data/profile/public");
       const id = result.item?.character || null;
-      return CHARACTERS.some(c => c.id === id) ? id : null;
+      return findCharacter(id) ? id : null;
     },
     async setCharacter(id) {
       requireUser();
-      if (id !== null && !CHARACTERS.some(c => c.id === id)) throw new Error("Unknown character");
+      if (id !== null && !findCharacter(id)) throw new Error("Unknown character");
       await api("/data/profile/public", { method: "PUT", body: { character: id } });
       if (currentUser) currentUser.character = id;
       return id;
