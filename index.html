@@ -119,8 +119,14 @@
 }
 #trailerGrid .trailer-card .card-info p{font-size:11px;margin:0}
 @media(max-width:580px){
-  #trailerGrid .trailer-card{flex-basis:83vw;grid-template-columns:42% minmax(0,1fr)}
+  /* Phones: thumbnail on top at 16:9, title underneath, card no longer stretches tall */
+  #trailerGrid .trailer-card{flex:0 0 74vw;grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;aspect-ratio:auto;min-height:0}
+  #trailerGrid .trailer-card .art{height:auto;min-height:0;aspect-ratio:16/9;padding:0;overflow:hidden}
+  #trailerGrid .trailer-card .episode-thumb{width:100%;height:100%;object-fit:cover;background:#0c1019}
+  #trailerGrid .trailer-card .card-info{padding:10px 12px 12px}
 }
+body.home-redesign #trailerGrid .trailer-card{min-height:0}
+body.home-redesign #trailerGrid .trailer-card .art{min-height:0}
 </style>
   <section class="section" id="trailers">
     <div class="section-head"><div><p class="kicker">FIRST LOOK</p><h2>Trailers</h2></div></div>
