@@ -297,11 +297,31 @@
       }
       html[data-character="marinette"] body{
         background-image:
+          radial-gradient(circle, rgba(255,179,217,.09) 2px, transparent 2.6px) 0 0/34px 34px,
           radial-gradient(900px 520px at 12% -10%, rgba(255,95,162,.26), transparent 62%),
           radial-gradient(820px 520px at 100% 0%, rgba(255,179,217,.18), transparent 62%) !important;
       }
       html[data-character="marinette"] .brand-text span{color:#ffb3d9}
-      html[data-character="marinette"] .comment-avatar{box-shadow:0 0 0 2px rgba(255,179,217,.45)}`;
+      html[data-character="marinette"] .comment-avatar{box-shadow:0 0 0 2px rgba(255,179,217,.45)}
+      html[data-character="marinette"] h1,html[data-character="marinette"] h2{text-shadow:0 0 22px rgba(255,95,162,.25)}
+      html[data-character="marinette"] .episode-comments .comment-replies{border-left-color:rgba(255,95,162,.45)}
+
+      html[data-character="ladybug"]{
+        --bg:#140405; --bg2:#1d0808;
+        --line:rgba(224,56,79,.28); --line-strong:rgba(224,56,79,.5);
+        --pink:#e0384f; --rose:#ff6b6b; --violet:#c62828; --blue:#ff8a8a; --mint:#ffb3b3;
+        --xmas-gold:#ff6b6b; --xmas-red:#e0384f; --xmas-green:#8e1b1b;
+      }
+      html[data-character="ladybug"] body{
+        background-image:
+          radial-gradient(circle, rgba(0,0,0,.5) 9px, transparent 10px) 0 0/90px 90px,
+          radial-gradient(900px 520px at 12% -10%, rgba(224,56,79,.28), transparent 62%),
+          radial-gradient(820px 520px at 100% 0%, rgba(255,107,107,.16), transparent 62%) !important;
+      }
+      html[data-character="ladybug"] .brand-text span{color:#ff6b6b}
+      html[data-character="ladybug"] .comment-avatar{box-shadow:0 0 0 2px rgba(224,56,79,.55)}
+      html[data-character="ladybug"] h1,html[data-character="ladybug"] h2{text-shadow:0 0 22px rgba(224,56,79,.3)}
+      html[data-character="ladybug"] .episode-comments .comment-replies{border-left-color:rgba(224,56,79,.55)}`;
     document.head.appendChild(style);
   }
 
