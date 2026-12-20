@@ -122,6 +122,78 @@
   window.MH_FIREBASE = null;
   window.MH_FIREBASE_ERROR = null;
 
+  const CHARACTERS = [
+    { id: "ladybug", name: "Ladybug", color: "#e0384f" },
+    { id: "cat-noir", name: "Cat Noir", color: "#2b2139" },
+    { id: "marinette", name: "Marinette", color: "#ff7598" },
+    { id: "adrien", name: "Adrien", color: "#3f6fd1" },
+    { id: "alya", name: "Alya", color: "#b8452c" },
+    { id: "nino", name: "Nino", color: "#1f9d6b" },
+    { id: "chloe", name: "Chloé", color: "#e8b400" },
+    { id: "kagami", name: "Kagami", color: "#5b3fa0" },
+    { id: "luka", name: "Luka", color: "#2b8ea8" },
+    { id: "master-fu", name: "Master Fu", color: "#7a5a2e" }
+  ];
+
+  function showCharacterPicker() {
+    if (document.getElementById("mhCharacterPicker")) return;
+    if (!document.getElementById("mhCharacterPickerStyle")) {
+      const style = document.createElement("style");
+      style.id = "mhCharacterPickerStyle";
+      style.textContent = `
+        #mhCharacterPicker{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(5,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        #mhCharacterPicker .mhcp-card{width:min(520px,100%);max-height:92vh;overflow:auto;padding:24px;border-radius:22px;border:1px solid rgba(255,210,122,.3);background:#14101e;color:#f3eef8;box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+        #mhCharacterPicker h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+        #mhCharacterPicker p{margin:0 0 18px;color:#b9b0c8;font-size:14px}
+        #mhCharacterPicker .mhcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+        #mhCharacterPicker .mhcp-char{border:1px solid rgba(255,210,122,.22);border-radius:16px;padding:16px 10px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+        #mhCharacterPicker .mhcp-char:hover,#mhCharacterPicker .mhcp-char:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.4);outline:2px solid #ffd27a;outline-offset:2px}
+        #mhCharacterPicker .mhcp-char span{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;background:rgba(255,255,255,.14);font-size:22px;font-weight:800}
+        #mhCharacterPicker .mhcp-skip{margin-top:16px;width:100%;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:none;color:#b9b0c8;font:inherit;font-size:14px;cursor:pointer}
+        #mhCharacterPicker .mhcp-error{color:#ff8a98;font-size:13px;min-height:18px;margin:10px 0 0}
+      `;
+      document.head.appendChild(style);
+    }
+    const overlay = document.createElement("div");
+    overlay.id = "mhCharacterPicker";
+    overlay.innerHTML = `<div class="mhcp-card" role="dialog" aria-modal="true" aria-labelledby="mhcpTitle">
+      <h2 id="mhcpTitle">Choose your Miraculous character</h2>
+      <p>Pick the hero you're most like. You can change this later.</p>
+      <div class="mhcp-grid"></div>
+      <p class="mhcp-error" role="alert"></p>
+      <button class="mhcp-skip" type="button">Skip for now</button>
+    </div>`;
+    const grid = overlay.querySelector(".mhcp-grid");
+    const error = overlay.querySelector(".mhcp-error");
+    const close = () => overlay.remove();
+    CHARACTERS.forEach(character => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mhcp-char";
+      button.style.background = `linear-gradient(160deg, ${character.color}, #1a1426)`;
+      const badge = document.createElement("span");
+      badge.textContent = character.name.charAt(0);
+      button.appendChild(badge);
+      button.appendChild(document.createTextNode(character.name));
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await api("/data/profile/public", { method: "PUT", body: { character: character.id } });
+          if (currentUser) currentUser.character = character.id;
+          close();
+        } catch {
+          button.disabled = false;
+          error.textContent = "Could not save your character. Try again.";
+        }
+      });
+      grid.appendChild(button);
+    });
+    overlay.querySelector(".mhcp-skip").addEventListener("click", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    document.body.appendChild(overlay);
+    grid.querySelector("button")?.focus();
+  }
+
   window.MH_AUTH = {
     async signIn(email, password) {
       const result = await api("/auth/login", { method: "POST", body: { email, password } });
@@ -141,6 +213,8 @@
       }
       setToken(result.token);
       setUser(result.user);
+      // Let the sign-up dialog close first, then ask for a character once.
+      setTimeout(showCharacterPicker, 400);
       return currentUser;
     },
     async google() {
