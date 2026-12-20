@@ -362,10 +362,10 @@ public final class AppUpdater {
     Dialog dialog=new Dialog(a);
     LinearLayout card=new LinearLayout(a);card.setOrientation(LinearLayout.VERTICAL);
     card.setPadding(dp(a,30),dp(a,28),dp(a,30),dp(a,26));
-    card.setBackground(shape(0xff13131e,dp(a,22),0xff383a42));
+    card.setBackground(shape(0xff0d1f17,dp(a,22),0xff383a42));
     card.setElevation(dp(a,14));
     card.setFocusable(true);
-    TextView brand=promptText(a,"MIRACULOUS HUB",13,0xffe8175d,true);
+    TextView brand=promptText(a,"MIRACULOUS HUB",13,0xffd7263d,true);
     brand.setLetterSpacing(0.12f);card.addView(brand);
     TextView title=promptText(a,"A new version is ready",27,Color.WHITE,true);
     LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);
@@ -394,18 +394,18 @@ public final class AppUpdater {
     TextView later=promptText(a,"Later",15,Color.WHITE,true);
     later.setGravity(Gravity.CENTER);later.setFocusable(true);later.setClickable(true);
     later.setPadding(dp(a,22),dp(a,13),dp(a,22),dp(a,13));
-    later.setBackground(shape(0xff1a1a28,dp(a,10),0xff4b4d55));
+    later.setBackground(shape(0xff14291e,dp(a,10),0xff4b4d55));
     actions.addView(later,new LinearLayout.LayoutParams(0,dp(a,50),1));
     TextView install=promptText(a,"Install update",15,Color.WHITE,true);
     install.setGravity(Gravity.CENTER);install.setFocusable(true);install.setClickable(true);
     install.setPadding(dp(a,22),dp(a,13),dp(a,22),dp(a,13));
-    install.setBackground(shape(0xffe8175d,dp(a,10),0xffe8175d));
+    install.setBackground(shape(0xffd7263d,dp(a,10),0xffd7263d));
     LinearLayout.LayoutParams installParams=new LinearLayout.LayoutParams(0,dp(a,50),1);
     installParams.leftMargin=dp(a,12);actions.addView(install,installParams);
     View.OnFocusChangeListener focus=(view,focused)->{
       view.animate().scaleX(focused?1.04f:1f).scaleY(focused?1.04f:1f).setDuration(120).start();
-      if(view==install)install.setBackground(shape(focused?0xffff4d7e:0xffe8175d,dp(a,10),Color.WHITE));
-      else later.setBackground(shape(focused?0xff41434b:0xff1a1a28,dp(a,10),focused?Color.WHITE:0xff4b4d55));
+      if(view==install)install.setBackground(shape(focused?0xffff6b6b:0xffd7263d,dp(a,10),Color.WHITE));
+      else later.setBackground(shape(focused?0xff41434b:0xff14291e,dp(a,10),focused?Color.WHITE:0xff4b4d55));
     };
     later.setOnFocusChangeListener(focus);install.setOnFocusChangeListener(focus);
     later.setOnClickListener(v->{

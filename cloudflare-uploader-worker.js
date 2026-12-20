@@ -80,16 +80,9 @@ function cleanEntry(body){
   const id=String(body.id||""),title=String(body.title||"").trim(),description=String(body.description||"").trim(),targetAt=body.targetAt;
   if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||!title||title.length>160||description.length>1000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(title+description))throw new Error("Enter a valid timer ID, title and description (up to 1000 characters).");
   if(typeof targetAt!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(targetAt)||!Number.isFinite(Date.parse(targetAt))||new Date(targetAt).toISOString()!==targetAt)throw new Error("Choose a valid timer date and UTC time.");
-  return {kind:"timer",id,title,description,targetAt,enabled:body.enabled!==false};
+  return {kind:"timer",id,title,description,targetAt,enabled:body.enabled!==false,...(body.status==="delayed"?{status:"delayed"}:{})};
  }
 
- if(body?.kind==="song"){
-  const id=String(body.id||"").trim().toLowerCase(),title=String(body.title||"").trim(),artist=String(body.artist||"").trim(),ext=String(body.ext||"").toLowerCase(),coverExt=String(body.coverExt||"").toLowerCase();
-  if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||!title||title.length>160||artist.length>160||/[<>\x00-\x1f]/.test(title+artist))throw new Error("Enter a song title (up to 160 characters) and a valid ID.");
-  if(!["mp3","m4a","ogg","wav"].includes(ext))throw new Error("Song must be an MP3, M4A, OGG or WAV file.");
-  if(coverExt&&!["jpg","png","webp"].includes(coverExt))throw new Error("Cover must be a JPG, PNG or WEBP image.");
-  return {kind:"song",id,title,artist,ext,coverExt:coverExt||null,key:"songs/"+id+"."+ext,coverKey:coverExt?"songs/"+id+".cover."+coverExt:null};
- }
  const season=Number(body?.season),episode=Number(body?.episode),title=String(body?.title||"").trim(),thumbnail=String(body?.thumbnail||"").trim();
  if(!Number.isInteger(season)||season<1||season>7||!title||title.length>160||/[<>\x00-\x1f]/.test(title))throw new Error("Choose a season from 1–7 and a title of 1–160 characters.");
  if(thumbnail){const u=new URL(thumbnail);if(u.protocol!=="https:"||u.username||u.password||thumbnail.length>2000||/[<>"'\x00-\x20]/.test(thumbnail))throw new Error("Thumbnail must be a valid HTTPS image URL.");}
@@ -108,8 +101,7 @@ function cleanEntry(body){
  return {kind:"episode",id:code.toLowerCase(),season,episode,title,code,thumbnail,new:body.new!==false,available:body.available!==false,description,releaseDate,releaseAt,releaseRegion,releaseStatus,videoPath:`/video/${code.toLowerCase()}`,key:`season-${season}/${code.toLowerCase()}.mp4`};
 }
 async function publishEntry(env,entry){
- if(entry.kind!=="timer"&&entry.available!==false&&!await env.VIDEOS.head(entry.key))throw new Error(entry.kind==="song"?"Upload the song file first, then publish it.":"Upload this video first, then publish its card.");
- if(entry.kind==="song"&&entry.coverKey&&!await env.VIDEOS.head(entry.coverKey))throw new Error("Upload the cover image first, or remove it.");
+ if(entry.kind!=="timer"&&entry.available!==false&&!await env.VIDEOS.head(entry.key))throw new Error("Upload this video first, then publish its card.");
  const value={...entry,updatedAt:new Date().toISOString()};
  // One object per entry avoids losing unrelated cards when admins save concurrently.
  await env.VIDEOS.put(`catalog/${entry.kind}/${entry.id}.json`,JSON.stringify(value),{httpMetadata:{contentType:"application/json"}});
@@ -138,28 +130,7 @@ async function trailer(request,env,url){
  return new Response(request.method==="HEAD"?null:obj?.body,{status:range?206:200,headers});
 }
 
-async function song(request,env,url){
- const id=url.searchParams.get("id")||"",cover=url.searchParams.get("cover")==="1";
- if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id))return json(request,{error:"Invalid song."},400);
- const saved=await env.VIDEOS.get("catalog/song/"+id+".json");if(!saved)return json(request,{error:"Song not found."},404);
- const entry=await saved.json(),key=cover?entry.coverKey:entry.key;if(!key)return json(request,{error:"No cover for this song."},404);
- const info=await env.VIDEOS.head(key);if(!info)return json(request,{error:"Song file not found."},404);
- const type=info.httpMetadata?.contentType||"application/octet-stream";
- const base={...cors(request),"Content-Type":type,"Accept-Ranges":"bytes","X-Content-Type-Options":"nosniff"};
- const m=/^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range")||"");
- if(request.method!=="HEAD"&&m&&(m[1]||m[2])){
-  let start,end;
-  if(m[1]===""){const n=Number(m[2]);start=Math.max(0,info.size-n);end=info.size-1}
-  else{start=Number(m[1]);end=m[2]===""?info.size-1:Math.min(Number(m[2]),info.size-1)}
-  if(start>end||start>=info.size)return new Response(null,{status:416,headers:{...base,"Content-Range":"bytes */"+info.size}});
-  const part=await env.VIDEOS.get(key,{range:{offset:start,length:end-start+1}});
-  if(!part)return json(request,{error:"Song file not found."},404);
-  return new Response(part.body,{status:206,headers:{...base,"Content-Length":String(end-start+1),"Content-Range":"bytes "+start+"-"+end+"/"+info.size}});
- }
- const obj=request.method==="HEAD"?info:await env.VIDEOS.get(key);
- return new Response(request.method==="HEAD"?null:obj.body,{status:200,headers:{...base,"Content-Length":String(info.size)}});
-}
-function validKey(key){return !!key&&!key.includes("..")&&(/^songs\/[a-z0-9][a-z0-9-]{0,79}\.(mp3|m4a|ogg|wav)$/.test(key)||/^songs\/[a-z0-9][a-z0-9-]{0,79}\.cover\.(jpg|png|webp)$/.test(key)||/^trailers\/[a-z0-9][a-z0-9-]{0,79}\.mp4$/.test(key)||/^season-\d{1,2}\/s\d{2}e\d{2,3}\.mp4$/i.test(key)||/^specials\/[a-z0-9-]+\.mp4$/i.test(key)||/^anime\/[a-z0-9-]+\/e\d{2,3}\.mp4$/i.test(key)||/^anime\/attack-on-titan\/(sp0[12]|oad0[1-8])\.mp4$/i.test(key))}
+function validKey(key){return !!key&&!key.includes("..")&&(/^trailers\/[a-z0-9][a-z0-9-]{0,79}\.mp4$/.test(key)||/^season-\d{1,2}\/s\d{2}e\d{2,3}\.mp4$/i.test(key)||/^specials\/[a-z0-9-]+\.mp4$/i.test(key)||/^anime\/[a-z0-9-]+\/e\d{2,3}\.mp4$/i.test(key)||/^anime\/attack-on-titan\/(sp0[12]|oad0[1-8])\.mp4$/i.test(key))}
 function uploadedRoutes(key){
   let m,videoPath,watchPath;
   if(key.startsWith("trailers/"))return {videoPath:`/trailer?id=${key.slice(9,-4)}`,watchPath:`trailer.html?id=${key.slice(9,-4)}`,watchUrl:`https://miraculoushub.co.uk/trailer.html?id=${key.slice(9,-4)}`};
@@ -327,7 +298,6 @@ export default{async fetch(request,env){
   if(url.pathname.startsWith("/tv-pair/"))return tvPairRoute(request,env,url);
   if(url.pathname==="/catalog"&&request.method==="GET"){try{return await catalog(request,env)}catch{return json(request,{error:"Catalog unavailable."},503)}}
   if(url.pathname==="/trailer"&&["GET","HEAD"].includes(request.method))return trailer(request,env,url);
-  if(url.pathname==="/song"&&["GET","HEAD"].includes(request.method)){try{return await song(request,env,url)}catch{return json(request,{error:"Song unavailable."},503)}}
   if(!env.UPLOAD_PASSWORD||request.headers.get("X-Upload-Password")!==env.UPLOAD_PASSWORD)return json(request,{error:"Wrong upload password."},401);
   if(url.pathname==="/catalog"&&request.method==="POST"){
    const user=await adminUser(request,env);if(user.error)return json(request,{error:user.error},user.status);
@@ -336,18 +306,11 @@ export default{async fetch(request,env){
   }
   if(url.pathname!=="/upload")return json(request,{error:"Not found."},404);
   const action=url.searchParams.get("action"),key=url.searchParams.get("key");if(!validKey(key))return json(request,{error:"Invalid R2 object key."},400);
-  if(key.startsWith("trailers/")||key.startsWith("songs/")){const user=await adminUser(request,env);if(user.error)return json(request,{error:user.error},user.status)}
+  if(key.startsWith("trailers/")){const user=await adminUser(request,env);if(user.error)return json(request,{error:user.error},user.status)}
   try{
     if(request.method==="POST"&&action==="create"){
       const upload=await env.VIDEOS.createMultipartUpload(key,{httpMetadata:{contentType:"video/mp4"}});
       return json(request,{success:true,key:upload.key,uploadId:upload.uploadId});
-    }
-    if(request.method==="PUT"&&action==="put"&&key.startsWith("songs/")){
-      const length=Number(request.headers.get("Content-Length")||0);
-      if(!request.body||!length||length>60*1024*1024)return json(request,{error:"Song file must be under 60 MB."},400);
-      const type=key.endsWith(".mp3")?"audio/mpeg":key.endsWith(".m4a")?"audio/mp4":key.endsWith(".ogg")?"audio/ogg":key.endsWith(".wav")?"audio/wav":key.endsWith(".webp")?"image/webp":key.endsWith(".png")?"image/png":"image/jpeg";
-      await env.VIDEOS.put(key,request.body,{httpMetadata:{contentType:type}});
-      return json(request,{success:true,key});
     }
     if(request.method==="PUT"&&action==="part"){
       const uploadId=url.searchParams.get("uploadId"),partNumber=Number(url.searchParams.get("partNumber"));

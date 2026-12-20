@@ -37,27 +37,27 @@ public class TvPairActivity extends Activity {
   }
   private TextView button(String caption,LinearLayout parent,Runnable action){
     TextView v=label(caption,16,true,Color.WHITE);v.setFocusable(true);v.setGravity(Gravity.CENTER);
-    v.setBackground(fill(0xff1a1a28,14));
+    v.setBackground(fill(0xff14291e,14));
     LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(205),dp(54));p.rightMargin=dp(14);
     parent.addView(v,p);
-    v.setOnFocusChangeListener((w,f)->{v.setBackground(fill(f?0xffe8175d:0xff1a1a28,14));v.animate().scaleX(f?1.04f:1).scaleY(f?1.04f:1).setDuration(120).start();});
+    v.setOnFocusChangeListener((w,f)->{v.setBackground(fill(f?0xffd7263d:0xff14291e,14));v.animate().scaleX(f?1.04f:1).scaleY(f?1.04f:1).setDuration(120).start();});
     v.setOnClickListener(w->action.run());return v;
   }
   @Override public void onCreate(Bundle state){
     super.onCreate(state);
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-    LinearLayout whole=new LinearLayout(this);whole.setGravity(Gravity.CENTER);whole.setBackgroundColor(0xff0a0a0f);
+    LinearLayout whole=new LinearLayout(this);whole.setGravity(Gravity.CENTER);whole.setBackgroundColor(0xff06140e);
     whole.setPadding(dp(40),dp(30),dp(40),dp(30));setContentView(whole);
     LinearLayout left=new LinearLayout(this);left.setOrientation(LinearLayout.VERTICAL);
     whole.addView(left,new LinearLayout.LayoutParams(0,-2,1));
-    TextView kicker=label("MIRACULOUSHUB  •  LINK A DEVICE",15,true,0xffff8dae);left.addView(kicker);
+    TextView kicker=label("MIRACULOUSHUB  •  LINK A DEVICE",15,true,0xffffd27a);left.addView(kicker);
     TextView title=label("Sign in with your phone",35,true,Color.WHITE);
     LinearLayout.LayoutParams titleP=new LinearLayout.LayoutParams(-1,-2);titleP.topMargin=dp(16);left.addView(title,titleP);
     TextView desc=label("1. Scan the QR code with your phone camera.\n2. Sign in on miraculoushub.co.uk.\n3. Confirm that the code matches this TV.\n4. Approve. This TV signs in automatically.",18,false,0xffc4cbd9);
     desc.setLineSpacing(dp(5),1f);LinearLayout.LayoutParams descP=new LinearLayout.LayoutParams(-1,-2);descP.topMargin=dp(20);left.addView(desc,descP);
     codeText=label("··· ···",40,true,Color.WHITE);codeText.setLetterSpacing(.20f);
     LinearLayout.LayoutParams codeP=new LinearLayout.LayoutParams(-1,-2);codeP.topMargin=dp(25);left.addView(codeText,codeP);
-    status=label("Creating a secure pairing code…",15,false,0xffffa6c5);
+    status=label("Creating a secure pairing code…",15,false,0xffffe2a8);
     LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.topMargin=dp(8);left.addView(status,sp);
     LinearLayout actions=new LinearLayout(this);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.topMargin=dp(35);left.addView(actions,ap);
     button("Get new code",actions,()->startPair());

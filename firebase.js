@@ -1,332 +1,312 @@
+// MiraculousHub account and cloud client (beta). Firebase has been replaced by the
+// Cloudflare API in functions/api. The global names (MH_AUTH, MH_USER, MH_CLOUD,
+// MH_AUTH_READY, MH_FIREBASE_READY) are unchanged, so the rest of the site keeps working.
 (function () {
-  const FIREBASE_VERSION = "11.10.0";
-  const BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const API = "/api";
+  const TOKEN_KEY = "mh-session-token";
+  const PLAYBACK_POLL_MS = 15000;
+  const COMMENT_POLL_MS = 6000;
+  const REPLY_POLL_MS = 30000;
 
-  const config = {
-    apiKey: "AIzaSyBndazB7-e9QWMkYt2vCA1h_B097k4Wgsg",
-    authDomain: "miraculoushub0.firebaseapp.com",
-    projectId: "miraculoushub0",
-    storageBucket: "miraculoushub0.firebasestorage.app",
-    messagingSenderId: "570314503995",
-    appId: "1:570314503995:web:80018441d8fb3cecfe291e",
-    measurementId: "G-6K9W3X96EY"
-  };
+  let token = null;
+  try { token = localStorage.getItem(TOKEN_KEY); } catch {}
+  let currentUser = null;
+  let playbackCache = null;
 
-  // Classic-script loader: this avoids the race that was causing the
-  // sign-in button to see an undefined Firebase API.
-  window.MH_FIREBASE_READY = (async function () {
+  function setToken(value) {
+    token = value || null;
     try {
-      const [appMod, authMod, fsMod] = await Promise.all([
-        import(`${BASE}/firebase-app.js`),
-        import(`${BASE}/firebase-auth.js`),
-        import(`${BASE}/firebase-firestore.js`)
-      ]);
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {}
+  }
 
-      // Firestore retries quota-exhausted writes internally; its setDoc
-      // promise can stay pending. Surface SDK errors as well as rejections.
-      function playbackStatus(state,error=null){
-        window.MH_PLAYBACK_CLOUD_ERROR=error;
-        window.dispatchEvent(new CustomEvent("mh-cloud-playback-status",{
-          detail:{state,code:error?.code || null,message:error?.message || ""}
-        }));
-      }
-      appMod.onLog?.(entry=>{
-        if(/resource-exhausted|quota exceeded/i.test(entry.message || "")){
-          const error=Object.assign(new Error("Firestore quota exceeded"),{code:"resource-exhausted"});
-          if(window.MH_PLAYBACK_CLOUD_ERROR?.code!==error.code) playbackStatus("quota",error);
-        }
-      },{level:"error"});
-      const playbackLists=new Map();
-      const app = appMod.initializeApp(config);
-      const auth = authMod.getAuth(app);
-      const db = fsMod.initializeFirestore(app, {
-        experimentalAutoDetectLongPolling: true,
-        ignoreUndefinedProperties: true
-      });
-      const provider = new authMod.GoogleAuthProvider();
-
-      try {
-        await authMod.setPersistence(auth, authMod.browserLocalPersistence);
-      } catch (e) {
-        console.warn("Firebase persistence unavailable:", e);
-      }
-
-      window.MH_FIREBASE = { app, auth, db, provider };
-
-      window.MH_AUTH = {
-        signIn: (email, password) =>
-          authMod.signInWithEmailAndPassword(auth, email, password),
-        signUp: (email, password) =>
-          authMod.createUserWithEmailAndPassword(auth, email, password),
-        google: () => authMod.signInWithPopup(auth, provider),
-        signOut: () => authMod.signOut(auth),
-        user: () => auth.currentUser
-      };
-
-      // Wait for Firebase to finish restoring the existing session.
-      window.MH_AUTH_READY = new Promise(resolve => {
-        let resolved = false;
-        authMod.onAuthStateChanged(auth, user => {
-          window.MH_USER = user || null;
-          window.dispatchEvent(new CustomEvent("mh-auth-changed", {
-            detail: user || null
-          }));
-          if (!resolved) {
-            resolved = true;
-            resolve(user || null);
-          }
-        });
-      });
-
-      function userRef(type, key) {
-        const u = auth.currentUser;
-        if (!u) throw new Error("Sign in required");
-        return fsMod.doc(db, "users", u.uid, type, key);
-      }
-
-      function normalisePlaybackSnapshot(snap){
-        return snap.docs.map(d=>{
-                const data=d.data() || {};
-                const normal=/^s(\d+)e(\d+)$/i.exec(d.id);
-                const anime=/^anime-([a-z0-9-]+)-e(\d+)$/i.exec(d.id);
-                const special=/^special-(\d+)$/i.exec(d.id);
-                const animeSlug=data.animeSlug || anime?.[1] || null;
-                const season=animeSlug?0:special?"Special":data.season ?? (normal?Number(normal[1]):null);
-                const episode=data.episode ?? (anime?Number(anime[2]):special?Number(special[1]):normal?Number(normal[2]):null);
-                const show=animeSlug?(window.MH_ANIME_SHOWS || []).find(a=>a.slug===animeSlug):null;
-                const known=show?show.episodes?.find(e=>Number(e.episode)===Number(episode)):
-                  (window.MH_EPISODES || []).find(e=>Number(e.season)===Number(season)&&Number(e.episode)===Number(episode));
-                const rawDuration=Number(data.duration),rawPosition=Number(data.position ?? data.currentTime ?? data.time ?? NaN);
-                const duration=Number.isFinite(rawDuration)&&rawDuration>0?rawDuration:0;
-                const rawProgress=Number(data.progress);
-                const position=Number.isFinite(rawPosition)&&rawPosition>=0?rawPosition:
-                  Number.isFinite(rawProgress)&&duration>0?Math.max(0,rawProgress/100*duration):0;
-                const progress=duration>0?Math.min(100,position/duration*100):
-                  Number.isFinite(rawProgress)?Math.max(0,Math.min(100,rawProgress)):0;
-                return {...data,id:d.id,season,episode,animeSlug,animeTitle:show?.title || data.animeTitle || null,
-                  type:animeSlug?"anime":special?"special":data.type || "episode",title:data.title || known?.title || "Episode",
-                  position,duration,progress,pendingCloud:!!d.metadata?.hasPendingWrites};
-              });
-      }
-
-      window.MH_CLOUD = {
-        async getPlayback(key) {
-          const u = auth.currentUser;
-          if (!u) return null;
-          // Require the server resume point before a fresh player can write.
-          const snap = await fsMod.getDocFromServer(userRef("playback", key));
-          return snap.exists() ? {...snap.data(),pendingCloud:!!snap.metadata?.hasPendingWrites} : null;
-        },
-        async savePlayback(key, data) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Not signed in");
-          // Device-only state is never uploaded as a confirmed cloud field.
-          const {pendingCloud,...playback}=data;
-          const timer=setTimeout(()=>{
-            if(auth.currentUser?.uid===u.uid && !window.MH_PLAYBACK_CLOUD_ERROR){
-              playbackStatus("pending",Object.assign(new Error("Waiting for Firestore; check connection or browser blocking"),{code:"unavailable"}));
-            }
-          },10000);
-          try{
-            await fsMod.setDoc(userRef("playback", key), {
-              ...playback,updatedAt:fsMod.serverTimestamp()
-            },{merge:true});
-            playbackLists.delete(u.uid);
-            if(auth.currentUser?.uid===u.uid) playbackStatus("synced");
-            return true;
-          }catch(error){
-            if(auth.currentUser?.uid===u.uid) playbackStatus(error?.code==="resource-exhausted"?"quota":"error",error);
-            throw error;
-          }finally{clearTimeout(timer);}
-        },
-        async getFavourite(key) {
-          const u = auth.currentUser;
-          if (!u) return false;
-          return (await fsMod.getDoc(userRef("favourites", key))).exists();
-        },
-        async setFavourite(key, episode) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          const ref = userRef("favourites", key);
-          const snap = await fsMod.getDoc(ref);
-          if (snap.exists()) {
-            await fsMod.deleteDoc(ref);
-            return false;
-          }
-          await fsMod.setDoc(ref, { ...episode, addedAt: fsMod.serverTimestamp() });
-          return true;
-        },
-        async markWatched(key, episode) {
-          const u = auth.currentUser;
-          if (!u) return;
-          await fsMod.setDoc(userRef("watched", key), {
-            ...episode,
-            watched: true,
-            watchedAt: fsMod.serverTimestamp()
-          }, { merge: true });
-        },
-        async getWatched(key) {
-          const u = auth.currentUser;
-          if (!u) return false;
-          return (await fsMod.getDoc(userRef("watched", key))).exists();
-        },
-        async getAllPlayback() {
-          const u=auth.currentUser;
-          if(!u) return [];
-          const previous=playbackLists.get(u.uid);
-          if(previous && Date.now()<previous.expires) return previous.promise;
-          // Auth, pageshow and homepage listeners can request the same list
-          // together. Reuse in-flight reads; live listeners deliver ongoing updates.
-          const request={expires:Date.now()+1000,promise:null};
-          request.promise=(async()=>{
-            try{
-              const snap=await fsMod.getDocsFromServer(fsMod.collection(db,"users",u.uid,"playback"));
-              return normalisePlaybackSnapshot(snap);
-            }catch(error){
-              if(playbackLists.get(u.uid)===request) playbackLists.delete(u.uid);
-              throw error;
-            }
-          })();
-          playbackLists.set(u.uid,request);
-          return request.promise;
-        },
-        subscribePlayback(callback){
-          const uid=auth.currentUser?.uid;
-          if(!uid) return ()=>{};
-          return fsMod.onSnapshot(fsMod.collection(db,"users",uid,"playback"),snap=>{
-            if(auth.currentUser?.uid!==uid) return;
-            const items=normalisePlaybackSnapshot(snap);
-            playbackLists.set(uid,{expires:Date.now()+1000,promise:Promise.resolve(items)});
-            callback(items);
-          },error=>callback(null,error));
-        },
-        async getAllWatched() {
-          const u = auth.currentUser;
-          if (!u) return [];
-          const snap = await fsMod.getDocs(fsMod.collection(db, "users", u.uid, "watched"));
-          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        },
-        async getAllFavourites() {
-          const u = auth.currentUser;
-          if (!u) return [];
-          const snap = await fsMod.getDocs(fsMod.collection(db, "users", u.uid, "favourites"));
-          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        },
-        async getNickname() {
-          const u = auth.currentUser;
-          if (!u) return null;
-          const snap = await fsMod.getDoc(userRef("profile", "public"));
-          if (!snap.exists()) return null;
-          const value = String(snap.data()?.nickname || "").trim();
-          return value || null;
-        },
-        async setNickname(value) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          const nickname = String(value || "").trim().replace(/\s+/g, " ");
-          if (nickname.length < 2 || nickname.length > 24) {
-            throw new Error("Nickname must be 2–24 characters");
-          }
-          if (nickname.includes("@")) {
-            throw new Error("Please use a nickname, not an email address");
-          }
-          if (!/^[\p{L}\p{N} _.'-]+$/u.test(nickname)) {
-            throw new Error("Nickname contains unsupported characters");
-          }
-          await fsMod.setDoc(userRef("profile", "public"), {
-            nickname,
-            updatedAt: fsMod.serverTimestamp()
-          }, { merge: true });
-          return nickname;
-        },
-        async addComment(episodeKey, text) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          const clean = String(text || "").trim().slice(0, 500);
-          if (!clean) throw new Error("Comment cannot be empty");
-          const authorNickname = await window.MH_CLOUD.getNickname();
-          if (!authorNickname) {
-            const error = new Error("Set a nickname before commenting");
-            error.code = "nickname-required";
-            throw error;
-          }
-          return fsMod.addDoc(fsMod.collection(db, "comments"), {
-            episodeKey,
-            text: clean,
-            authorUid: u.uid,
-            authorNickname,
-            createdAt: fsMod.serverTimestamp()
-          });
-        },
-        async addReply(episodeKey, parentId, text) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          const clean = String(text || "").trim().slice(0, 500);
-          if (!clean) throw new Error("Reply cannot be empty");
-          const authorNickname = await window.MH_CLOUD.getNickname();
-          if (!authorNickname) {
-            const error = new Error("Set a nickname before replying");
-            error.code = "nickname-required";
-            throw error;
-          }
-          return fsMod.addDoc(fsMod.collection(db, "comments"), {
-            episodeKey,
-            parentId: String(parentId),
-            text: clean,
-            authorUid: u.uid,
-            authorNickname,
-            createdAt: fsMod.serverTimestamp()
-          });
-        },
-        async deleteComment(commentId) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          await fsMod.deleteDoc(fsMod.doc(db, "comments", commentId));
-        },
-        async addReport(report) {
-          const u = auth.currentUser;
-          if (!u) throw new Error("Sign in required");
-          const clean = {
-            episodeKey: String(report?.episodeKey || "").slice(0, 80),
-            episodeTitle: String(report?.episodeTitle || "").slice(0, 120),
-            targetType: String(report?.targetType || "episode").slice(0, 20),
-            targetId: String(report?.targetId || "").slice(0, 160),
-            reason: String(report?.reason || "Other").slice(0, 80),
-            details: String(report?.details || "").trim().slice(0, 500)
-          };
-          if (!clean.episodeKey || !clean.targetType || !clean.reason) throw new Error("Invalid report");
-          const reporterNickname = await window.MH_CLOUD.getNickname().catch(() => null);
-          return fsMod.addDoc(fsMod.collection(db, "reports"), {
-            ...clean,
-            reporterUid: u.uid,
-            reporterNickname: reporterNickname || "Miraculous Fan",
-            status: "new",
-            createdAt: fsMod.serverTimestamp()
-          });
-        },
-        subscribeComments(episodeKey, callback) {
-          const q = fsMod.query(
-            fsMod.collection(db, "comments"),
-            fsMod.where("episodeKey", "==", episodeKey)
-          );
-          return fsMod.onSnapshot(q, snap => {
-            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            items.sort((a, b) =>
-              (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0)
-            );
-            callback(items);
-          }, err => callback(null, err));
-        }
-      };
-
-      window.MH_FIREBASE_ERROR = null;
-      window.dispatchEvent(new Event("mh-firebase-ready"));
-      return true;
-    } catch (error) {
-      window.MH_FIREBASE_ERROR = error;
-      console.error("MiraculousHub Firebase failed to initialize:", error);
-      window.dispatchEvent(new CustomEvent("mh-firebase-error", { detail: error }));
+  async function api(path, options = {}) {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    const response = await fetch(API + path, {
+      method: options.method || "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    let data = {};
+    try { data = await response.json(); } catch {}
+    if (!response.ok) {
+      const error = new Error(data.error || "Something went wrong. Try again.");
+      error.code = data.code || "api/" + response.status;
       throw error;
     }
+    return data;
+  }
+
+  function makeUser(user) {
+    if (!user) return null;
+    return {
+      uid: user.uid,
+      email: user.email,
+      emailVerified: user.emailVerified === true,
+      isAnonymous: false,
+      nickname: user.nickname || null,
+      getIdToken: async () => token || ""
+    };
+  }
+
+  function setUser(user) {
+    currentUser = makeUser(user);
+    window.MH_USER = currentUser;
+    window.dispatchEvent(new CustomEvent("mh-auth-changed", { detail: currentUser }));
+  }
+
+  function requireUser() {
+    if (!currentUser) throw new Error("Sign in required");
+  }
+
+  function playbackStatus(state, error = null) {
+    window.MH_PLAYBACK_CLOUD_ERROR = error;
+    window.dispatchEvent(new CustomEvent("mh-cloud-playback-status", {
+      detail: { state, code: error?.code || null, message: error?.message || "" }
+    }));
+  }
+
+  function normalisePlaybackItems(items) {
+    return items.map(item => {
+      const data = item || {};
+      const id = String(data.id || "");
+      const normal = /^s(\d+)e(\d+)$/i.exec(id);
+      const anime = /^anime-([a-z0-9-]+)-e(\d+)$/i.exec(id);
+      const special = /^special-(\d+)$/i.exec(id);
+      const animeSlug = data.animeSlug || anime?.[1] || null;
+      const season = animeSlug ? 0 : special ? "Special" : data.season ?? (normal ? Number(normal[1]) : null);
+      const episode = data.episode ?? (anime ? Number(anime[2]) : special ? Number(special[1]) : normal ? Number(normal[2]) : null);
+      const show = animeSlug ? (window.MH_ANIME_SHOWS || []).find(a => a.slug === animeSlug) : null;
+      const known = show
+        ? show.episodes?.find(e => Number(e.episode) === Number(episode))
+        : (window.MH_EPISODES || []).find(e => Number(e.season) === Number(season) && Number(e.episode) === Number(episode));
+      const rawDuration = Number(data.duration);
+      const rawPosition = Number(data.position ?? data.currentTime ?? data.time ?? NaN);
+      const duration = Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 0;
+      const rawProgress = Number(data.progress);
+      const position = Number.isFinite(rawPosition) && rawPosition >= 0 ? rawPosition
+        : Number.isFinite(rawProgress) && duration > 0 ? Math.max(0, rawProgress / 100 * duration) : 0;
+      const progress = duration > 0 ? Math.min(100, position / duration * 100)
+        : Number.isFinite(rawProgress) ? Math.max(0, Math.min(100, rawProgress)) : 0;
+      return {
+        ...data, id, season, episode, animeSlug,
+        animeTitle: show?.title || data.animeTitle || null,
+        type: animeSlug ? "anime" : special ? "special" : data.type || "episode",
+        title: data.title || known?.title || "Episode",
+        position, duration, progress, pendingCloud: false
+      };
+    });
+  }
+
+  function wrapComment(item) {
+    const ms = Number(item.createdAt) || 0;
+    return { ...item, createdAt: { seconds: Math.floor(ms / 1000), toMillis: () => ms, toDate: () => new Date(ms) } };
+  }
+
+  function poll(run, intervalMs) {
+    let stopped = false;
+    let timer = null;
+    const tick = async () => {
+      if (stopped) return;
+      try { await run(); } catch {}
+      if (!stopped) timer = setTimeout(tick, intervalMs);
+    };
+    tick();
+    return () => { stopped = true; clearTimeout(timer); };
+  }
+
+  window.MH_FIREBASE = null;
+  window.MH_FIREBASE_ERROR = null;
+
+  window.MH_AUTH = {
+    async signIn(email, password) {
+      const result = await api("/auth/login", { method: "POST", body: { email, password } });
+      setToken(result.token);
+      setUser(result.user);
+      return currentUser;
+    },
+    async signUp(email, password) {
+      let result;
+      try {
+        result = await api("/auth/signup", { method: "POST", body: { email, password } });
+      } catch (error) {
+        if (error.code !== "auth/owner-code") throw error;
+        const code = window.prompt("Enter the owner setup code");
+        if (!code) throw error;
+        result = await api("/auth/signup", { method: "POST", body: { email, password, ownerCode: code.trim() } });
+      }
+      setToken(result.token);
+      setUser(result.user);
+      return currentUser;
+    },
+    async google() {
+      const error = new Error("Google sign-in is not available yet. Use your email and password.");
+      error.code = "auth/unavailable";
+      throw error;
+    },
+    async signOut() {
+      try { await api("/auth/logout", { method: "POST" }); } catch {}
+      setToken(null);
+      playbackCache = null;
+      setUser(null);
+    },
+    user: () => currentUser
+  };
+
+  window.MH_AUTH_READY = (async () => {
+    if (token) {
+      try {
+        const result = await api("/auth/me");
+        if (result.user) currentUser = makeUser(result.user);
+        else setToken(null);
+      } catch {}
+    }
+    window.MH_USER = currentUser;
+    window.dispatchEvent(new CustomEvent("mh-auth-changed", { detail: currentUser }));
+    return currentUser;
   })();
+
+  window.MH_CLOUD = {
+    async getPlayback(key) {
+      if (!currentUser) return null;
+      const result = await api("/data/playback/" + encodeURIComponent(key));
+      return result.item ? { ...result.item, pendingCloud: false } : null;
+    },
+    async savePlayback(key, data) {
+      if (!currentUser) throw new Error("Not signed in");
+      const { pendingCloud, ...playback } = data;
+      const timer = setTimeout(() => {
+        if (currentUser && !window.MH_PLAYBACK_CLOUD_ERROR) {
+          playbackStatus("pending", Object.assign(new Error("Waiting for the server; check your connection"), { code: "unavailable" }));
+        }
+      }, 10000);
+      try {
+        await api("/data/playback/" + encodeURIComponent(key), { method: "PUT", body: playback });
+        playbackCache = null;
+        if (currentUser) playbackStatus("synced");
+        return true;
+      } catch (error) {
+        if (currentUser) playbackStatus("error", error);
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    async getFavourite(key) {
+      if (!currentUser) return false;
+      const result = await api("/data/favourites/" + encodeURIComponent(key));
+      return !!result.item;
+    },
+    async setFavourite(key, episode) {
+      requireUser();
+      const path = "/data/favourites/" + encodeURIComponent(key);
+      const existing = await api(path);
+      if (existing.item) {
+        await api(path, { method: "DELETE" });
+        return false;
+      }
+      await api(path, { method: "PUT", body: { ...episode, addedAt: Date.now() } });
+      return true;
+    },
+    async markWatched(key, episode) {
+      if (!currentUser) return;
+      await api("/data/watched/" + encodeURIComponent(key), {
+        method: "PUT",
+        body: { ...episode, watched: true, watchedAt: Date.now() }
+      });
+    },
+    async getWatched(key) {
+      if (!currentUser) return false;
+      const result = await api("/data/watched/" + encodeURIComponent(key));
+      return !!result.item;
+    },
+    async getAllPlayback() {
+      if (!currentUser) return [];
+      if (playbackCache && Date.now() < playbackCache.expires) return playbackCache.promise;
+      const request = { expires: Date.now() + 1000, promise: null };
+      request.promise = api("/data/playback").then(result => normalisePlaybackItems(result.items || []))
+        .catch(error => { if (playbackCache === request) playbackCache = null; throw error; });
+      playbackCache = request;
+      return request.promise;
+    },
+    subscribePlayback(callback) {
+      const uid = currentUser?.uid;
+      if (!uid) return () => {};
+      return poll(async () => {
+        if (currentUser?.uid !== uid) return;
+        const result = await api("/data/playback");
+        const items = normalisePlaybackItems(result.items || []);
+        playbackCache = { expires: Date.now() + 1000, promise: Promise.resolve(items) };
+        callback(items);
+      }, PLAYBACK_POLL_MS);
+    },
+    async getAllWatched() {
+      if (!currentUser) return [];
+      return (await api("/data/watched")).items || [];
+    },
+    async getAllFavourites() {
+      if (!currentUser) return [];
+      return (await api("/data/favourites")).items || [];
+    },
+    async getNickname() {
+      if (!currentUser) return null;
+      return currentUser.nickname || null;
+    },
+    async setNickname(value) {
+      requireUser();
+      const result = await api("/auth/nickname", { method: "PUT", body: { nickname: value } });
+      currentUser.nickname = result.nickname;
+      window.MH_USER = currentUser;
+      return result.nickname;
+    },
+    async addComment(episodeKey, text) {
+      requireUser();
+      const result = await api("/comments", { method: "POST", body: { episodeKey, text } });
+      return result.item;
+    },
+    async addReply(episodeKey, parentId, text) {
+      requireUser();
+      const result = await api("/comments", { method: "POST", body: { episodeKey, parentId: String(parentId), text } });
+      return result.item;
+    },
+    async deleteComment(commentId) {
+      requireUser();
+      await api("/comments/" + encodeURIComponent(commentId), { method: "DELETE" });
+    },
+    async setCommentSpoiler(commentId, spoiler) {
+      requireUser();
+      await api("/comments/" + encodeURIComponent(commentId) + "/spoiler", { method: "POST", body: { spoiler: !!spoiler } });
+    },
+    async addReport(report) {
+      requireUser();
+      return api("/reports", { method: "POST", body: report });
+    },
+    subscribeComments(episodeKey, callback) {
+      return poll(async () => {
+        try {
+          const result = await api("/comments?episode=" + encodeURIComponent(episodeKey));
+          callback((result.items || []).map(wrapComment));
+        } catch (error) {
+          callback(null, error);
+        }
+      }, COMMENT_POLL_MS);
+    },
+    subscribeReplies(callback) {
+      const uid = currentUser?.uid;
+      if (!uid) return () => {};
+      return poll(async () => {
+        const result = await api("/replies");
+        callback((result.items || []).map(wrapComment));
+      }, REPLY_POLL_MS);
+    }
+  };
+
+  window.MH_FIREBASE_READY = window.MH_AUTH_READY.then(() => {
+    window.dispatchEvent(new Event("mh-firebase-ready"));
+    return true;
+  });
 })();

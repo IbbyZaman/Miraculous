@@ -50,15 +50,18 @@ public class MainActivity extends Activity {
   private static final String POSTER = "https://miraculoushub.co.uk/main-season7-poster.png";
 
   // Design tokens (match the website's premium dark theme)
-  private static final int BG = 0xff0a0a0f, SURFACE = 0xff13131e, SURFACE2 = 0xff1a1a28;
-  private static final int ACCENT = 0xffe8175d, ACCENT2 = 0xffff4d7e, PURPLE = 0xff7c5cfc;
+  private static final int BG = 0xff06140e, SURFACE = 0xff0d1f17, SURFACE2 = 0xff14291e;
+  private static final int ACCENT = 0xffd7263d, ACCENT2 = 0xffff6b6b, PURPLE = 0xff1f9d6b;
   private static final int TXT = 0xfff0f0f8, MUTED = 0xff9a9ab8, DIM = 0xff6a6a86;
   private static final int MARGIN = 96, GAP = 28, COLS = 4;
+  private static final int GOLD = 0xffffd27a, BERRY = 0xff2a0f1c;
 
   private interface HistoryDone { void run(ArrayList<JSONObject> items, boolean ok); }
 
   private final Handler handler = new Handler(Looper.getMainLooper());
   private final ArrayList<JSONObject> bundled = new ArrayList<>(), episodes = new ArrayList<>(), trailers = new ArrayList<>();
+  private final ArrayList<JSONObject> timers = new ArrayList<>();
+  private final ArrayList<TextView> timerClocks = new ArrayList<>();
   private final HashMap<String, View> navTabs = new HashMap<>();
   private LinearLayout content;
   private ScrollView mainScroll;
@@ -74,6 +77,13 @@ public class MainActivity extends Activity {
   };
 
   // ───────────────────────── lifecycle ─────────────────────────
+  private final Runnable clockTick = new Runnable() {
+    @Override public void run() {
+      for (TextView c : timerClocks) c.setText(countdown(String.valueOf(c.getTag())));
+      handler.postDelayed(this, 1000);
+    }
+  };
+
   @Override public void onCreate(Bundle saved) {
     super.onCreate(saved);
     android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -94,7 +104,7 @@ public class MainActivity extends Activity {
     if ("Continue".equals(page) && content != null) render(false);
   }
 
-  @Override protected void onPause() { handler.removeCallbacks(liveRefresh); super.onPause(); }
+  @Override protected void onPause() { handler.removeCallbacks(liveRefresh); handler.removeCallbacks(clockTick); super.onPause(); }
 
   @Override public void onBackPressed() {
     if ("Anime".equals(page) && !selectedAnime.isEmpty()) { selectedAnime = ""; render(false); }
@@ -229,7 +239,7 @@ public class MainActivity extends Activity {
     root.addView(art, new FrameLayout.LayoutParams(-1, -1));
     Glide.with(this).load(POSTER).centerCrop().into(art);
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xaa0a0a0f, 0xf20a0a0f, 0xff0a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xaa06140e, 0xf206140e, 0xff06140e));
     root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
     LinearLayout panel = vertical();
@@ -333,6 +343,7 @@ public class MainActivity extends Activity {
       for (JSONObject row : bundled) map.put(row.optString("code"), row);
       String failure = "";
       ArrayList<JSONObject> ts = new ArrayList<>();
+      ArrayList<JSONObject> tm = new ArrayList<>();
       try {
         // The site's own catalogue first: the APK's bundled fallback can get old.
         String script = getText("https://miraculoushub.co.uk/data.js", 1400000);
@@ -361,6 +372,10 @@ public class MainActivity extends Activity {
             if (row.optString("id").matches("[a-z0-9][a-z0-9-]{0,79}")) ts.add(row);
             continue;
           }
+          if ("timer".equals(row.optString("kind"))) {
+            if (row.optBoolean("enabled", true) && !row.optString("targetAt").isEmpty()) tm.add(row);
+            continue;
+          }
           if (!"episode".equals(row.optString("kind"))) continue;
           int season = row.optInt("season"), ep = row.optInt("episode");
           if (season < 1 || season > 7 || ep < 1 || ep > 99) continue;
@@ -378,7 +393,7 @@ public class MainActivity extends Activity {
         return c != 0 ? c : Integer.compare(x.optInt("episode"), y.optInt("episode"));
       });
       final String problem = failure;
-      final String sig = updated.toString() + "|" + ts.toString() + "|" + problem;
+      final String sig = updated.toString() + "|" + ts.toString() + "|" + tm.toString() + "|" + problem;
       handler.post(() -> {
         updating = false;
         if (sig.equals(lastSig)) return;      // nothing changed: don't rebuild the screen under the viewer
@@ -388,6 +403,8 @@ public class MainActivity extends Activity {
         episodes.addAll(updated);
         trailers.clear();
         trailers.addAll(ts);
+        timers.clear();
+        timers.addAll(tm);
         if (content != null) render(false);
       });
     }).start();
@@ -431,23 +448,25 @@ public class MainActivity extends Activity {
     root.setBackgroundColor(BG);
     setContentView(root);
     navTabs.clear();
+    timerClocks.clear();
     primaryFocus = null;
 
-    LinearLayout shell = vertical();
-    root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
-
-    // ambient glow behind the nav
+    // ambient glow sits behind the sidebar, so it never washes over the nav
     View glow = new View(this);
-    glow.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x40e8175d, 0x00e8175d));
+    glow.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x40d7263d, 0x00d7263d));
     root.addView(glow, new FrameLayout.LayoutParams(-1, u(260), Gravity.TOP));
+
+    LinearLayout shell = horizontal();
+    shell.setClipChildren(true);
+    root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
 
     buildNav(shell);
 
     mainScroll = new ScrollView(this);
     mainScroll.setVerticalScrollBarEnabled(false);
-    mainScroll.setClipChildren(false);
-    mainScroll.setClipToPadding(false);
-    shell.addView(mainScroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    mainScroll.setClipChildren(true);
+    mainScroll.setClipToPadding(true);
+    shell.addView(mainScroll, new LinearLayout.LayoutParams(0, -1, 1));
     content = vertical();
     content.setPadding(0, 0, 0, u(120));
     mainScroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
@@ -464,46 +483,49 @@ public class MainActivity extends Activity {
     content.setAlpha(0f);
     content.animate().alpha(1f).setDuration(260).start();
     immersive();
+    handler.removeCallbacks(clockTick);
+    handler.post(clockTick);
 
     final View target = focusNav || primaryFocus == null ? navTabs.get(page) : primaryFocus;
     if (target != null) root.post(target::requestFocus);
   }
 
+  /** Left-hand sidebar navigation: brand, vertical page list, account at the foot. */
   private void buildNav(LinearLayout shell) {
-    LinearLayout bar = horizontal();
-    bar.setGravity(Gravity.CENTER_VERTICAL);
-    bar.setPadding(u(MARGIN), u(22), u(MARGIN), u(10));
-    shell.addView(bar, new LinearLayout.LayoutParams(-1, u(130)));
+    LinearLayout side = vertical();
+    side.setPadding(u(44), u(52), u(28), u(44));
+    side.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0xf20b1a12, 0xf806140e));
+    shell.addView(side, new LinearLayout.LayoutParams(u(400), -1));
 
-    TextView word = text("MIRACULOUS", 38, TXT, 3);
-    word.setLetterSpacing(0.08f);
-    bar.addView(word);
+    TextView word = text("MIRACULOUS", 32, TXT, 3);
+    word.setLetterSpacing(0.06f);
+    side.addView(word);
     TextView hub = text("HUB", 18, TXT, 3);
     hub.setPadding(u(11), u(5), u(11), u(5));
-    hub.setBackground(pill(ACCENT, ACCENT2, 8));
+    hub.setBackground(pill(GOLD, ACCENT, 8));
     LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
-    hp.leftMargin = u(12);
-    bar.addView(hub, hp);
-    bar.addView(new View(this), new LinearLayout.LayoutParams(u(56), 1));
+    hp.topMargin = u(10);
+    side.addView(hub, hp);
+    space(side, 44);
 
     String[][] tabs = {{"Home", "Home"}, {"Series", "Episodes"}, {"Anime", "Anime"}, {"New", "Upcoming"}, {"Trailers", "Trailers"}, {"Live", "Live"}, {"My List", "Continue"}};
     for (String[] entry : tabs) {
       final String target = entry[1];
       final boolean selected = target.equals(page);
-      TextView tab = text(entry[0], 26, selected ? TXT : MUTED, selected ? 2 : 1);
-      tab.setGravity(Gravity.CENTER);
-      tab.setPadding(u(26), u(13), u(26), u(13));
+      TextView tab = text(entry[0], 28, selected ? TXT : MUTED, selected ? 2 : 1);
+      tab.setGravity(Gravity.CENTER_VERTICAL);
+      tab.setPadding(u(28), u(16), u(28), u(16));
       tab.setFocusable(true);
       tab.setClickable(true);
-      tab.setBackground(selected ? rect(0x24ffffff, 40) : rect(0x00000000, 40));
-      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-      tp.rightMargin = u(8);
-      bar.addView(tab, tp);
+      tab.setBackground(selected ? rect(0x24ffd27a, 30) : rect(0x00000000, 30));
+      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
+      tp.bottomMargin = u(8);
+      side.addView(tab, tp);
       navTabs.put(target, tab);
       tab.setOnFocusChangeListener((v, f) -> {
-        tab.setBackground(f ? pill(ACCENT, ACCENT2, 40) : selected ? rect(0x24ffffff, 40) : rect(0x00000000, 40));
+        tab.setBackground(f ? pill(ACCENT, ACCENT2, 30) : selected ? rect(0x24ffd27a, 30) : rect(0x00000000, 30));
         tab.setTextColor(f || selected ? TXT : MUTED);
-        focusScale(tab, f, 1.06f);
+        focusScale(tab, f, 1.04f);
         if (f && mainScroll != null) mainScroll.smoothScrollTo(0, 0);
       });
       tab.setOnClickListener(v -> {
@@ -513,15 +535,15 @@ public class MainActivity extends Activity {
         render(true);
       });
     }
-    bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    side.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
 
     FirebaseUser user = TvFirebase.auth(this).getCurrentUser();
     LinearLayout account = horizontal();
     account.setGravity(Gravity.CENTER_VERTICAL);
-    account.setPadding(u(10), u(10), u(26), u(10));
+    account.setPadding(u(12), u(12), u(20), u(12));
     account.setFocusable(true);
     account.setClickable(true);
-    account.setBackground(rect(0x1affffff, 40));
+    account.setBackground(rect(0x1affffff, 30));
     String initial = "?";
     if (user != null) {
       String who = user.getEmail() != null ? user.getEmail() : user.getDisplayName();
@@ -535,10 +557,10 @@ public class MainActivity extends Activity {
     LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
     al.leftMargin = u(14);
     account.addView(accountLabel, al);
-    bar.addView(account, new LinearLayout.LayoutParams(-2, -2));
+    side.addView(account, new LinearLayout.LayoutParams(-1, -2));
     account.setOnFocusChangeListener((v, f) -> {
-      account.setBackground(f ? pill(ACCENT, ACCENT2, 40) : rect(0x1affffff, 40));
-      focusScale(account, f, 1.06f);
+      account.setBackground(f ? pill(ACCENT, ACCENT2, 30) : rect(0x1affffff, 30));
+      focusScale(account, f, 1.04f);
     });
     account.setOnClickListener(v -> startActivity(new Intent(this, AccountActivity.class)));
   }
@@ -641,14 +663,14 @@ public class MainActivity extends Activity {
     artwork(img, thumb);
 
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xcc0a0a0f, 0x000a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xcc06140e, 0x0006140e));
     art.addView(shade, new FrameLayout.LayoutParams(-1, u(h * 0.55f), Gravity.BOTTOM));
 
     String badgeText = trailer ? "TRAILER" : season > 0 ? "S" + season + " · E" + ep : code;
     if (!badgeText.isEmpty()) {
       TextView badge = text(badgeText, 19, TXT, 2);
       badge.setPadding(u(12), u(6), u(12), u(6));
-      badge.setBackground(rect(trailer ? 0xe6e8175d : 0xcc0a0a0f, 8));
+      badge.setBackground(rect(trailer ? 0xe6d7263d : 0xcc06140e, 8));
       FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
       bp.setMargins(u(14), u(14), 0, 0);
       art.addView(badge, bp);
@@ -713,9 +735,56 @@ public class MainActivity extends Activity {
   }
 
   // ───────────────────────── Home ─────────────────────────
+  /** Live countdowns (the Christmas Update and anything else set in Upload Centre). */
+  private String countdown(String iso) {
+    try {
+      java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+      f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+      long remaining = f.parse(iso).getTime() - System.currentTimeMillis();
+      if (remaining <= 0) return "Out now";
+      long s = remaining / 1000;
+      return (s / 86400) + "d " + String.format(Locale.US, "%02dh %02dm %02ds", (s % 86400) / 3600, (s % 3600) / 60, s % 60);
+    } catch (Exception e) {
+      return "Date unavailable";
+    }
+  }
+
+  private void countdownRail() {
+    if (timers.isEmpty()) return;
+    LinearLayout s = section(content, "Countdowns", null);
+    HorizontalScrollView hs = new HorizontalScrollView(this);
+    hs.setHorizontalScrollBarEnabled(false);
+    hs.setClipChildren(false);
+    hs.setClipToPadding(false);
+    s.addView(hs);
+    LinearLayout strip = horizontal();
+    strip.setPadding(u(MARGIN), u(8), u(MARGIN), u(26));
+    hs.addView(strip);
+    for (JSONObject t : timers) {
+      LinearLayout c = vertical();
+      c.setPadding(u(36), u(30), u(36), u(30));
+      c.setBackground(rect(BERRY, 24));
+      LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(u(700), -2);
+      cp.rightMargin = u(GAP);
+      strip.addView(c, cp);
+      c.addView(text("\u2744 " + t.optString("title"), 34, GOLD, 2));
+      TextView desc = text(t.optString("description"), 22, MUTED, 0);
+      desc.setPadding(0, u(8), 0, 0);
+      c.addView(desc);
+      boolean delayed = "delayed".equals(t.optString("status"));
+      TextView clock = text(delayed ? "Delayed" : countdown(t.optString("targetAt")), 52, GOLD, 3);
+      clock.setPadding(0, u(18), 0, 0);
+      clock.setTag(t.optString("targetAt"));
+      c.addView(clock);
+      if (!delayed) timerClocks.add(clock);
+    }
+    space(content, 24);
+  }
+
   private void home() {
     hero();
     liveBanner();
+    countdownRail();
     LinearLayout history = vertical();
     content.addView(history, new LinearLayout.LayoutParams(-1, -2));
     continueRail(history);
@@ -735,10 +804,10 @@ public class MainActivity extends Activity {
     hero.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
     artwork(backdrop, POSTER);
     View side = new View(this);
-    side.setBackground(fade(GradientDrawable.Orientation.LEFT_RIGHT, 0xff0a0a0f, 0xf00a0a0f, 0x880a0a0f, 0x000a0a0f));
+    side.setBackground(fade(GradientDrawable.Orientation.LEFT_RIGHT, 0xff06140e, 0xf006140e, 0x8806140e, 0x0006140e));
     hero.addView(side, new FrameLayout.LayoutParams(-1, -1));
     View floor = new View(this);
-    floor.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xff0a0a0f, 0xcc0a0a0f, 0x000a0a0f));
+    floor.setBackground(fade(GradientDrawable.Orientation.BOTTOM_TOP, 0xff06140e, 0xcc06140e, 0x0006140e));
     hero.addView(floor, new FrameLayout.LayoutParams(-1, -1));
 
     LinearLayout details = vertical();
@@ -870,7 +939,7 @@ public class MainActivity extends Activity {
     card.addView(image, new FrameLayout.LayoutParams(-1, -1));
     artwork(image, cover(show[1]));
     View shade = new View(this);
-    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x100a0a0f, 0xf50a0a0f));
+    shade.setBackground(fade(GradientDrawable.Orientation.TOP_BOTTOM, 0x1006140e, 0xf506140e));
     card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
     LinearLayout info = vertical();
     info.setPadding(u(26), 0, u(26), u(24));

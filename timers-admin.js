@@ -7,7 +7,7 @@
   const response=await fetch(window.MH_SITE_CONFIG.uploaderWorker+'/catalog',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error('Could not load saved timers.');const result=await response.json();if(result.capabilities?.timers!==true){$('timerStatus').textContent='⚠ The live Cloudflare upload Worker has not confirmed countdown support. If saving asks for a season, deploy the latest cloudflare-uploader-worker.js from GitHub to upload.miraculoushub.co.uk (keep your existing bindings and secrets).';}rows=(result.entries||[]).filter(r=>r.kind==='timer');const selector=$('timerEdit');selector.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='New timer';selector.append(option);
   for(const row of rows){const option=document.createElement('option');option.value=row.id;option.textContent=row.title+(row.enabled===false?' (hidden)':'');selector.append(option)}selector.value=selected;
  }
- $('timerEdit').onchange=()=>{const row=rows.find(r=>r.id===$('timerEdit').value);$('timerTitle').value=row?.title||'';$('timerId').value=row?.id||'';$('timerId').readOnly=!!row;$('timerDescription').value=row?.description||'';$('timerTarget').value=toLocalInput(row?.targetAt);$('timerEnabled').checked=row?.enabled!==false;$('timerStatus').textContent=''};
+ $('timerEdit').onchange=()=>{const row=rows.find(r=>r.id===$('timerEdit').value);$('timerTitle').value=row?.title||'';$('timerId').value=row?.id||'';$('timerId').readOnly=!!row;$('timerDescription').value=row?.description||'';$('timerTarget').value=toLocalInput(row?.targetAt);$('timerEnabled').checked=row?.enabled!==false;$('timerDelayed').checked=row?.status==='delayed';$('timerStatus').textContent=''};
  $('timerTitle').oninput=()=>{if(!$('timerEdit').value)$('timerId').value=$('timerTitle').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)};
  $('timerForm').onsubmit=async event=>{
   event.preventDefault();
@@ -27,7 +27,7 @@
    if(date.getTime()<=Date.now())throw new Error('Choose a future date and time. This countdown would already be finished.');
    const token=await window.mhAdminToken();
    const entry={kind:'timer',id,title,description:$('timerDescription').value.trim(),
-     targetAt:date.toISOString(),enabled:$('timerEnabled').checked};
+     targetAt:date.toISOString(),enabled:$('timerEnabled').checked,...($('timerDelayed').checked?{status:'delayed'}:{})};
    let response;
    try{
     response=await fetch(window.MH_SITE_CONFIG.uploaderWorker+'/catalog',{
