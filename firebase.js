@@ -518,7 +518,23 @@
         content:"";position:absolute;left:50%;top:-14px;width:40px;height:24px;transform:translateX(-50%);background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'><path d='M20 12 L4 2 L4 22 Z M20 12 L36 2 L36 22 Z' fill='%23ff5fa2' stroke='white' stroke-width='1'/><circle cx='20' cy='12' r='3.5' fill='%23ffb3d9'/></svg>") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
       }
       html[data-character="marinette"] .episode-library-card .card-info h3{color:#fff}
-      html[data-character="marinette"] .episode-library-card .card-info p{color:rgba(255,236,246,.95)!important}`;
+      html[data-character="marinette"] .episode-library-card .card-info p{color:rgba(255,236,246,.95)!important}
+
+      /* Marinette's player, rebuilt: pink ribbon title, heart play button, stitched thread scrubber, pink round controls */
+      html[data-character="marinette"] .player{border-radius:26px!important;background:radial-gradient(circle at 20% 10%,rgba(255,179,217,.12),transparent 42%),#1d0a17!important;box-shadow:0 0 0 3px #ff8fc7,0 0 0 7px rgba(255,95,162,.22),0 30px 70px rgba(255,95,162,.28)!important}
+      html[data-character="marinette"] .player-overlay{background:linear-gradient(180deg,rgba(40,8,28,.9),transparent 24%,transparent 58%,rgba(40,8,28,.94))!important}
+      html[data-character="marinette"] .player-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px}
+      html[data-character="marinette"] .player-title{font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff8fc7,#ff5fa2);padding:7px 18px 7px 14px;border-radius:999px;box-shadow:0 8px 18px rgba(255,95,162,.4);text-shadow:none}
+      html[data-character="marinette"] .player-subtitle{font-size:12px;letter-spacing:.1em;color:#ffe3f1;background:rgba(255,255,255,.12);padding:6px 11px;border-radius:999px}
+      html[data-character="marinette"] .center-play{width:96px!important;height:96px!important;border:0!important;border-radius:0!important;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7-4.5-9.3-9C1 8.6 3.4 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.6 0 6 3.6 4.3 7C19 16.5 12 21 12 21z' fill='%23ff5fa2' stroke='white' stroke-width='1.2'/></svg>") center/contain no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important;filter:drop-shadow(0 12px 26px rgba(255,95,162,.65))}
+      html[data-character="marinette"] .progress-track{height:9px!important;border-radius:999px!important;background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px)!important}
+      html[data-character="marinette"] .progress-current{border-radius:999px!important;background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 6px,transparent 6px 12px),linear-gradient(90deg,#ff8fc7,#ff5fa2)!important;box-shadow:0 0 14px rgba(255,95,162,.55)}
+      html[data-character="marinette"] .control-row{gap:10px;flex-wrap:wrap}
+      html[data-character="marinette"] .pbtn{width:46px;height:46px;border-radius:50%!important;background:linear-gradient(160deg,#ff5fa2,#b0236a)!important;border:2px solid #ffd6ec!important;box-shadow:0 6px 16px rgba(255,95,162,.38)!important;color:#fff!important;transition:transform .15s ease}
+      html[data-character="marinette"] .pbtn:hover,html[data-character="marinette"] .pbtn:focus-visible{transform:translateY(-2px) scale(1.07)}
+      html[data-character="marinette"] .player-time{background:rgba(255,255,255,.12);padding:7px 13px;border-radius:999px;color:#ffe3f1!important}
+      html[data-character="marinette"] .settings-menu{background:#2a0f22!important;border:1px solid rgba(255,143,199,.4)!important;border-radius:18px!important}
+      html[data-character="marinette"] .player-loading-ring{border-top-color:#ff5fa2!important;border-right-color:#ffb3d9!important}`;
     document.head.appendChild(style);
   }
 
