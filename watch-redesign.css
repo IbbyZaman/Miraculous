@@ -70,3 +70,8 @@
   .episode-comments .comment-replies{margin:10px 0 0 4px;padding-left:10px}
   .episode-comments .comment-reply{padding:10px 0}
 }
+
+/* Comment avatars: the character picked at sign-up */
+.episode-comments .comment-who{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.episode-comments .comment-avatar{display:inline-grid;place-items:center;flex:0 0 auto;width:28px;height:28px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;box-shadow:0 0 0 2px rgba(255,210,122,.25)}
+.episode-comments .comment-reply .comment-avatar{width:24px;height:24px;font-size:11px}

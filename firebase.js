@@ -135,6 +135,8 @@
     { id: "master-fu", name: "Master Fu", color: "#7a5a2e" }
   ];
 
+  window.MH_CHARACTERS = CHARACTERS;
+
   function showCharacterPicker() {
     if (document.getElementById("mhCharacterPicker")) return;
     if (!document.getElementById("mhCharacterPickerStyle")) {

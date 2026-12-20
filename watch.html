@@ -807,6 +807,13 @@ document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("repo
     "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
   }[ch]));
 
+  function avatarHtml(comment){
+    const list=window.MH_CHARACTERS||[];
+    const character=list.find(c=>c.id===comment.authorCharacter);
+    const letter=(character?character.name:(comment.authorNickname||"?")).charAt(0).toUpperCase();
+    const color=character?character.color:"#3a3350";
+    return `<span class="comment-avatar" title="${escapeHtml(character?character.name:"")}" style="background:linear-gradient(160deg,${color},#1a1426)">${escapeHtml(letter)}</span>`;
+  }
   function formatCommentTime(value){
     const date=value?.toDate?.();
     if(!date) return "just now";
@@ -835,7 +842,7 @@ document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("repo
     const renderOne=(comment,isReply=false)=>`
       <article class="comment-item ${isReply?"comment-reply":""}">
        <div class="comment-top">
-        <strong>${escapeHtml(comment.authorNickname||"Miraculous Fan")}</strong>${comment.authorUid===OWNER_UID?'<span class="owner-tag">Owner</span>':""}
+        <span class="comment-who">${avatarHtml(comment)}<strong>${escapeHtml(comment.authorNickname||"Miraculous Fan")}</strong></span>${comment.authorUid===OWNER_UID?'<span class="owner-tag">Owner</span>':""}
         <span>${escapeHtml(formatCommentTime(comment.createdAt))}</span>
         <span class="comment-actions">
          ${window.MH_USER&&(comment.authorUid===window.MH_USER.uid||window.MH_USER.uid===OWNER_UID)?`<button class="comment-delete" data-comment-delete="${escapeHtml(comment.id)}">Delete</button>`:""}

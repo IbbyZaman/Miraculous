@@ -176,6 +176,9 @@ async function handleData(parts, request, db) {
   return fail(405, "method", "Method not allowed");
 }
 
+// Each comment carries its author's chosen character (stored in their public profile).
+const COMMENT_SELECT = "SELECT comments.*, json_extract(ud.data, '$.character') AS author_character FROM comments LEFT JOIN user_data ud ON ud.uid = comments.author_uid AND ud.kind = 'profile' AND ud.key = 'public'";
+
 function commentView(row) {
   return {
     id: row.id,
@@ -186,6 +189,7 @@ function commentView(row) {
     authorUid: row.author_uid,
     authorNickname: row.author_nickname,
     spoiler: row.spoiler === 1,
+    authorCharacter: row.author_character || null,
     createdAt: Number(row.created_at)
   };
 }
@@ -197,7 +201,7 @@ async function handleComments(parts, request, db) {
     const url = new URL(request.url);
     const episode = String(url.searchParams.get("episode") || "").slice(0, 120);
     if (!episode) return fail(400, "episode", "Missing episode");
-    const rows = await db.prepare("SELECT * FROM comments WHERE episode_key = ? ORDER BY created_at ASC LIMIT 500").bind(episode).all();
+    const rows = await db.prepare(COMMENT_SELECT + " WHERE comments.episode_key = ? ORDER BY comments.created_at ASC LIMIT 500").bind(episode).all();
     return json({ items: rows.results.map(commentView) });
   }
 
@@ -252,7 +256,7 @@ async function handleComments(parts, request, db) {
 async function handleReplies(request, db) {
   const user = await currentUser(request, db);
   if (!user) return json({ items: [] });
-  const rows = await db.prepare("SELECT * FROM comments WHERE reply_to_uid = ? AND author_uid != ? ORDER BY created_at DESC LIMIT 50")
+  const rows = await db.prepare(COMMENT_SELECT + " WHERE comments.reply_to_uid = ? AND comments.author_uid != ? ORDER BY comments.created_at DESC LIMIT 50")
     .bind(user.uid, user.uid).all();
   return json({ items: rows.results.map(commentView) });
 }
