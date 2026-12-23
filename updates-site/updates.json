@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-23",
+      "channel": "beta",
+      "title": "Edit Competition",
+      "items": [
+        "New competition page with rules and a countdown.",
+        "Entries open 10 January 2027 and close at the end of 31 January.",
+        "Upload one edit of up to 2 minutes (100 MB, MP4, WebM or MOV).",
+        "Likes, dislikes, comments and reports on every approved entry.",
+        "Owner review before anything goes public, with the option to ban uploaders.",
+        "Competition link added to the navigation."
+      ]
+    },
+    {
+      "channel": "beta",
+      "title": "Accounts and comments moved to Cloudflare",
+      "items": [
+        "Sign-in, progress and comments on beta now run on Cloudflare instead of Firebase.",
+        "Phone comment layout fixed, and spoiler and delete buttons working."
+      ]
+    },
+    {
+      "channel": "beta",
+      "title": "Clip tool on the watch page",
+      "items": [
+        "Download a chosen part of an episode from the player."
+      ]
+    },
+    {
+      "channel": "beta",
+      "title": "Character picker, avatars and themes",
+      "items": [
+        "Choose your Miraculous character when you sign up, and change it in your account.",
+        "Ladybug and Marinette themes, with a Marinette diary, sketchbook and rebuilt player.",
+        "Ladybug yo-yo menu in the corner of the screen."
+      ]
+    },
+    {
+      "channel": "beta",
+      "title": "Miraculous GC page",
+      "items": [
+        "New page with a link to the WhatsApp channel, added to the navigation."
+      ]
+    }
+  ]
+}
