@@ -289,6 +289,231 @@ async function handleReports(parts, request, db) {
   return fail(405, "method", "Method not allowed");
 }
 
+// ---- Edit competition (beta) ----
+// Entries open 10 January 2027 and close at the end of 31 January 2027 (UTC).
+// Every entry is hidden until the owner approves it. The 2-minute limit is checked in the
+// browser before upload; the server enforces the 100 MB limit and the one-entry rule.
+const EDIT_OPENS = Date.UTC(2027, 0, 10);
+const EDIT_CLOSES = Date.UTC(2027, 1, 1);
+const EDIT_MAX_BYTES = 100 * 1024 * 1024;
+const EDIT_TYPES = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+const EDIT_MIME = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
+
+const editWindowOpen = (now = Date.now()) => now >= EDIT_OPENS && now < EDIT_CLOSES;
+const editEntryRow = (db, id) => db.prepare("SELECT * FROM edit_entries WHERE id = ?").bind(id).first();
+
+function editView(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    nickname: row.nickname,
+    status: row.status,
+    size: Number(row.size),
+    ext: row.ext,
+    createdAt: Number(row.created_at)
+  };
+}
+
+async function handleEdits(parts, request, env, db) {
+  const [first, second] = parts;
+  const method = request.method;
+  const user = await currentUser(request, db);
+
+  // Public list of approved entries, with counts and the viewer's own votes.
+  if (!first && method === "GET") {
+    const rows = await db.prepare(
+      `SELECT e.*,
+        (SELECT COUNT(*) FROM edit_votes v WHERE v.entry_id = e.id AND v.value = 1) AS likes,
+        (SELECT COUNT(*) FROM edit_votes v WHERE v.entry_id = e.id AND v.value = -1) AS dislikes,
+        (SELECT COUNT(*) FROM comments c WHERE c.episode_key = 'edit:' || e.id) AS comments
+       FROM edit_entries e WHERE e.status = 'approved'
+       ORDER BY likes DESC, e.created_at ASC LIMIT 200`
+    ).all();
+    let myVotes = {};
+    let mine = null;
+    if (user) {
+      const votes = await db.prepare("SELECT entry_id, value FROM edit_votes WHERE uid = ?").bind(user.uid).all();
+      myVotes = Object.fromEntries(votes.results.map(v => [v.entry_id, Number(v.value)]));
+      const own = await db.prepare("SELECT * FROM edit_entries WHERE uid = ?").bind(user.uid).first();
+      if (own) mine = { ...editView(own) };
+    }
+    return json({
+      competition: { opens: EDIT_OPENS, closes: EDIT_CLOSES, open: editWindowOpen(), now: Date.now(), maxBytes: EDIT_MAX_BYTES },
+      items: rows.results.map(row => ({
+        ...editView(row),
+        likes: Number(row.likes),
+        dislikes: Number(row.dislikes),
+        comments: Number(row.comments),
+        myVote: myVotes[row.id] || 0
+      })),
+      mine,
+      signedIn: Boolean(user),
+      isOwner: Boolean(user?.isOwner)
+    });
+  }
+
+  // Streams a video. Approved entries are public; pending ones show only to their uploader and the owner.
+  if (first === "video" && second && method === "GET") {
+    const row = await editEntryRow(db, second);
+    if (!row) return fail(404, "not-found", "Not found");
+    const allowed = row.status === "approved" || (user && (user.uid === row.uid || user.isOwner));
+    if (!allowed) return fail(404, "not-found", "Not found");
+    const obj = await env.VIDEOS.get(`entries/${row.id}.${row.ext}`, { range: request.headers });
+    if (!obj) return fail(404, "not-found", "Not found");
+    const total = obj.size;
+    const headers = new Headers({
+      "Content-Type": EDIT_MIME[row.ext] || "video/mp4",
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "private, max-age=300"
+    });
+    let status = 200;
+    if (obj.range) {
+      const start = obj.range.offset ?? (total - obj.range.suffix);
+      const length = obj.range.length ?? (total - start);
+      status = 206;
+      headers.set("Content-Range", `bytes ${start}-${start + length - 1}/${total}`);
+      headers.set("Content-Length", String(length));
+    } else {
+      headers.set("Content-Length", String(total));
+    }
+    return new Response(obj.body, { status, headers });
+  }
+
+  // Upload an entry (raw file body; title sent URL-encoded in X-Title).
+  if (!first && method === "POST") {
+    if (!user) return fail(401, "auth/required", "Sign in to enter");
+    if (!user.nickname) return fail(400, "nickname-required", "Set a nickname before entering");
+    if (!user.isOwner && !editWindowOpen()) return fail(403, "closed", "Entries are not open right now.");
+    const banned = await db.prepare("SELECT uid FROM edit_bans WHERE uid = ?").bind(user.uid).first();
+    if (banned) return fail(403, "banned", "You are not able to enter this competition.");
+    const already = await db.prepare("SELECT id FROM edit_entries WHERE uid = ?").bind(user.uid).first();
+    if (already) return fail(409, "already-entered", "You have already entered. One entry per account.");
+    const type = String(request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    const ext = EDIT_TYPES[type];
+    if (!ext) return fail(400, "type", "Upload an MP4, WebM or MOV video.");
+    const declared = Number(request.headers.get("Content-Length") || 0);
+    if (!declared) return fail(411, "length", "The upload needs a known file size.");
+    if (declared > EDIT_MAX_BYTES) return fail(413, "too-large", "Files must be 100 MB or smaller.");
+    let title = "";
+    try { title = decodeURIComponent(request.headers.get("X-Title") || "").trim().replace(/\s+/g, " "); } catch { title = ""; }
+    if (title.length < 2 || title.length > 80) return fail(400, "title", "Give your edit a title (2–80 characters).");
+    if (!request.body) return fail(400, "empty", "No file was received.");
+
+    const id = crypto.randomUUID();
+    const key = `entries/${id}.${ext}`;
+    await env.VIDEOS.put(key, request.body, { httpMetadata: { contentType: type } });
+    try {
+      await db.prepare("INSERT INTO edit_entries (id, uid, nickname, title, ext, size, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)")
+        .bind(id, user.uid, user.nickname, title, ext, declared, Date.now()).run();
+    } catch {
+      await env.VIDEOS.delete(key);
+      return fail(409, "already-entered", "You have already entered. One entry per account.");
+    }
+    return json({ id, status: "pending" });
+  }
+
+  // Like (1), dislike (-1) or clear (0) a vote on an approved entry.
+  if (first && second === "vote" && method === "POST") {
+    if (!user) return fail(401, "auth/required", "Sign in to vote");
+    const row = await editEntryRow(db, first);
+    if (!row || row.status !== "approved") return fail(404, "not-found", "Not found");
+    if (row.uid === user.uid) return fail(403, "own-entry", "You can't vote on your own entry.");
+    const body = await readJson(request);
+    const value = Number(body.value);
+    if (value === 1 || value === -1) {
+      await db.prepare("INSERT INTO edit_votes (entry_id, uid, value) VALUES (?, ?, ?) ON CONFLICT (entry_id, uid) DO UPDATE SET value = excluded.value")
+        .bind(first, user.uid, value).run();
+    } else {
+      await db.prepare("DELETE FROM edit_votes WHERE entry_id = ? AND uid = ?").bind(first, user.uid).run();
+    }
+    const counts = await db.prepare(
+      "SELECT SUM(CASE WHEN value = 1 THEN 1 ELSE 0 END) AS likes, SUM(CASE WHEN value = -1 THEN 1 ELSE 0 END) AS dislikes FROM edit_votes WHERE entry_id = ?"
+    ).bind(first).first();
+    return json({ ok: true, myVote: value === 1 || value === -1 ? value : 0, likes: Number(counts?.likes || 0), dislikes: Number(counts?.dislikes || 0) });
+  }
+
+  // Anyone signed in can report an approved entry. Each person's report counts once.
+  if (first && second === "report" && method === "POST") {
+    if (!user) return fail(401, "auth/required", "Sign in to report");
+    const row = await editEntryRow(db, first);
+    if (!row || row.status !== "approved") return fail(404, "not-found", "Not found");
+    const body = await readJson(request);
+    const reason = String(body.reason || "Other").trim().slice(0, 80) || "Other";
+    const existing = await db.prepare("SELECT id FROM edit_reports WHERE entry_id = ? AND reporter_uid = ?").bind(first, user.uid).first();
+    if (!existing) {
+      await db.prepare("INSERT INTO edit_reports (id, entry_id, reporter_uid, reason, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), first, user.uid, reason, Date.now()).run();
+    }
+    return json({ ok: true });
+  }
+
+  // Owner review queue: every entry, with report counts and reasons.
+  if (first === "review" && method === "GET") {
+    if (!user?.isOwner) return fail(403, "forbidden", "Only the owner can review entries");
+    const rows = await db.prepare(
+      `SELECT e.*,
+        (SELECT COUNT(*) FROM edit_reports r WHERE r.entry_id = e.id) AS reports,
+        (SELECT COUNT(*) FROM edit_bans b WHERE b.uid = e.uid) AS banned
+       FROM edit_entries e
+       ORDER BY CASE e.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, e.created_at DESC LIMIT 300`
+    ).all();
+    const reportRows = await db.prepare("SELECT entry_id, reason FROM edit_reports ORDER BY created_at DESC LIMIT 1000").all();
+    const reasons = {};
+    for (const r of reportRows.results) {
+      if (!reasons[r.entry_id]) reasons[r.entry_id] = [];
+      if (reasons[r.entry_id].length < 10) reasons[r.entry_id].push(r.reason);
+    }
+    return json({
+      items: rows.results.map(row => ({
+        ...editView(row),
+        uid: row.uid,
+        reports: Number(row.reports),
+        reasons: reasons[row.id] || [],
+        banned: Number(row.banned) === 1
+      }))
+    });
+  }
+
+  // Owner approves or rejects an entry.
+  if (first && second === "review" && method === "POST") {
+    if (!user?.isOwner) return fail(403, "forbidden", "Only the owner can review entries");
+    const body = await readJson(request);
+    const status = body.status === "approved" ? "approved" : body.status === "rejected" ? "rejected" : null;
+    if (!status) return fail(400, "status", "Status must be approved or rejected");
+    await db.prepare("UPDATE edit_entries SET status = ? WHERE id = ?").bind(status, first).run();
+    return json({ ok: true });
+  }
+
+  // Owner bans an uploader from entering. Their existing entries are rejected.
+  if (first === "ban" && second && method === "POST") {
+    if (!user?.isOwner) return fail(403, "forbidden", "Only the owner can ban");
+    await db.prepare("INSERT OR IGNORE INTO edit_bans (uid, created_at) VALUES (?, ?)").bind(second, Date.now()).run();
+    await db.prepare("UPDATE edit_entries SET status = 'rejected' WHERE uid = ? AND status != 'rejected'").bind(second).run();
+    return json({ ok: true });
+  }
+
+  if (first === "ban" && second && method === "DELETE") {
+    if (!user?.isOwner) return fail(403, "forbidden", "Only the owner can unban");
+    await db.prepare("DELETE FROM edit_bans WHERE uid = ?").bind(second).run();
+    return json({ ok: true });
+  }
+
+  // Remove an entry (owner, or the uploader for their own). Deletes the file, votes, reports and comments.
+  if (first && !second && method === "DELETE") {
+    const row = await editEntryRow(db, first);
+    if (!row) return json({ ok: true });
+    if (!user || (!user.isOwner && user.uid !== row.uid)) return fail(403, "forbidden", "You can only remove your own entry");
+    await env.VIDEOS.delete(`entries/${row.id}.${row.ext}`);
+    await db.prepare("DELETE FROM edit_votes WHERE entry_id = ?").bind(row.id).run();
+    await db.prepare("DELETE FROM edit_reports WHERE entry_id = ?").bind(row.id).run();
+    await db.prepare("DELETE FROM comments WHERE episode_key = ?").bind("edit:" + row.id).run();
+    await db.prepare("DELETE FROM edit_entries WHERE id = ?").bind(row.id).run();
+    return json({ ok: true });
+  }
+
+  return fail(404, "not-found", "Not found");
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const db = env.ACCOUNTS;
@@ -306,6 +531,7 @@ export async function onRequest(context) {
     if (path === "comments" || path.startsWith("comments/")) return handleComments(segments.slice(1), request, db);
     if (path === "reports" || path.startsWith("reports/")) return handleReports(segments.slice(1), request, db);
     if (path.startsWith("data/")) return handleData(segments.slice(1), request, db);
+    if (path === "edits" || path.startsWith("edits/")) return handleEdits(segments.slice(1), request, env, db);
     return fail(404, "not-found", "Not found");
   } catch (error) {
     console.error("api error", path, error?.message || error);

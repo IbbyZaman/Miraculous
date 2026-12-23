@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Edit Competition · MiraculousHub</title>
+<link rel="stylesheet" href="season7-update.css?v=countdown-neat-1"><link rel="stylesheet" href="styles.css?v=account-v4-1"><link rel="stylesheet" href="light-theme.css?v=1"><link rel="stylesheet" href="christmas-theme.css?v=nopresent-1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6K9W3X96EY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6K9W3X96EY');
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="MiraculousHub home">
+    <span class="brand-mark">M</span>
+    <span class="brand-text">MIRACULOUS<span>HUB</span></span>
+  </a>
+
+  <nav class="nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a>
+    <a href="app.html">Apps</a>
+  </nav>
+
+  <div class="actions">
+    <button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button>
+    <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☾</button>
+    <button class="lang-btn" id="languageButton">EN⌄</button>
+    <button class="signin">Sign in</button>
+    <button class="menu-toggle" id="mobileMenuToggle" aria-label="Open navigation" aria-controls="mobileDrawer" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-hidden="true"></div>
+<aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Mobile navigation">
+  <div class="mobile-drawer-head">
+    <div>
+      <span class="mobile-drawer-kicker">MIRACULOUSHUB</span>
+      <strong>Navigation</strong>
+    </div>
+    <button class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close navigation">×</button>
+  </div>
+  <nav class="mobile-nav-links" aria-label="Mobile navigation links">
+    <a href="index.html"><span>01</span><b>Home</b><i>→</i></a>
+    <a href="episodes.html"><span>02</span><b>Episodes</b><i>→</i></a><a href="songs.html"><span>03</span><b>Songs</b><i>→</i></a>
+    <a href="app.html"><span>04</span><b>Download Apps</b><i>→</i></a>
+  </nav>
+  <div class="mobile-drawer-foot">
+    <p>Your Miraculous watch space.</p>
+    <button class="signin mobile-drawer-signin">Sign in</button>
+  </div>
+</aside>
+
+<style>
+  .edit-page{padding-top:28px;padding-bottom:40px}
+  .edit-hero h1{margin:4px 0 10px;font-size:clamp(30px,5vw,44px)}
+  .edit-hero p{margin:0 0 8px;opacity:.8;max-width:680px}
+  .edit-countdown{display:inline-block;margin:10px 0 4px;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,170,255,.3);font-weight:700}
+  .edit-panel{margin:22px 0;padding:22px;border-radius:16px;border:1px solid rgba(140,170,255,.22);background:rgba(20,28,50,.55)}
+  .edit-panel h2{margin:0 0 10px;font-size:20px}
+  .edit-panel ul{margin:0;padding-left:20px;line-height:1.7}
+  .edit-form{display:grid;gap:10px;max-width:520px}
+  .edit-form input[type=text]{padding:10px 12px;border-radius:10px;border:1px solid rgba(140,170,255,.3);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+  .edit-form button,.edit-btn{padding:10px 16px;border-radius:999px;border:1px solid rgba(140,170,255,.4);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+  .edit-form button[type=submit]{background:#e8457a;border-color:#e8457a;color:#fff}
+  .edit-btn.on{background:rgba(140,170,255,.25)}
+  .edit-btn:disabled{opacity:.5;cursor:default}
+  .edit-progress{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  .edit-progress span{display:block;height:100%;width:0;background:#e8457a;transition:width .2s}
+  .edit-msg{min-height:1.4em;margin:6px 0 0;font-size:14px;opacity:.9}
+  .edit-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .edit-card{border-radius:14px;overflow:hidden;border:1px solid rgba(140,170,255,.22);background:rgba(20,28,50,.55)}
+  .edit-card video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  .edit-card-body{padding:12px 14px}
+  .edit-card-body h3{margin:0 0 2px;font-size:17px;overflow-wrap:anywhere}
+  .edit-card-body p{margin:0 0 10px;opacity:.7;font-size:14px}
+  .edit-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .edit-actions .edit-btn{padding:6px 12px;font-size:14px}
+  .edit-comments{margin-top:22px}
+  .edit-comment{padding:10px 0;border-bottom:1px solid rgba(140,170,255,.15)}
+  .edit-comment small{opacity:.6}
+  .edit-comment p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .edit-review table{width:100%;border-collapse:collapse;font-size:14px}
+  .edit-review th,.edit-review td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(140,170,255,.15);vertical-align:top}
+  .edit-review .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid currentColor}
+  .edit-review video{width:260px;max-width:100%;margin-top:6px;background:#000;border-radius:8px}
+  @media (max-width:640px){
+    .edit-review table,.edit-review thead,.edit-review tbody,.edit-review tr,.edit-review td{display:block;width:100%}
+    .edit-review thead{display:none}
+    .edit-review tr{padding:10px 0;border-bottom:1px solid rgba(140,170,255,.2)}
+    .edit-review td{border:0;padding:3px 0}
+  }
+</style>
+
+<main class="container edit-page">
+  <section class="edit-hero">
+    <p class="kicker">MIRACULOUSHUB COMPETITION</p>
+    <h1>Edit Competition</h1>
+    <p>Make an edit of your favourite Miraculous moments, up to 2 minutes long. Upload it here, then the community can like, dislike and comment on it.</p>
+    <span class="edit-countdown" id="countdown">Loading dates…</span>
+  </section>
+
+  <section class="edit-panel">
+    <h2>Rules</h2>
+    <ul>
+      <li>Entries run from 10 January to the end of 31 January 2027.</li>
+      <li>Videos can be up to 2 minutes long and 100 MB in size. MP4, WebM or MOV.</li>
+      <li>You need a MiraculousHub account. One entry per account.</li>
+      <li>Every entry is checked by the owner before it goes public.</li>
+      <li>Anyone signed in can like, dislike, comment and report an entry.</li>
+      <li>Entries with inappropriate content, or that break the rules, will be removed and the uploader can be banned from entering.</li>
+    </ul>
+  </section>
+
+  <section class="edit-panel" id="uploadBox">
+    <p>Loading…</p>
+  </section>
+
+  <p class="edit-msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="edit-panel edit-review" id="reviewBox" hidden>
+    <h2>Owner review</h2>
+    <p style="margin:0 0 12px;opacity:.75">Approve entries before they go public. Pending entries are only visible here.</p>
+    <div id="reviewList"></div>
+  </section>
+
+  <section id="entries" aria-label="Approved entries">
+    <h2 style="font-size:22px;margin:24px 0 12px">Entries</h2>
+    <div class="edit-grid" id="entryGrid"></div>
+    <p class="edit-msg" id="emptyNote"></p>
+  </section>
+
+  <section class="edit-panel edit-comments" id="commentPanel" hidden>
+    <h2 id="commentTitle">Comments</h2>
+    <div id="commentList"></div>
+    <form id="commentForm" class="edit-form" style="margin-top:14px">
+      <input type="text" id="commentText" maxlength="500" placeholder="Write a comment">
+      <button type="submit">Post comment</button>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <span class="brand-text">MIRACULOUS<span>HUB</span></span>
+    </div>
+  </div>
+  <div class="footer-links">
+    <div>
+      <b>EXPLORE</b>
+      <a href="index.html">Home</a>
+      <a href="episodes.html">Episodes</a><a href="songs.html">Songs</a>
+    </div>
+  </div>
+  <p class="copyright">© 2026 MiraculousHub. Fan project.</p>
+</footer>
+
+<script src="site-config.js?v=songs-1"></script><script src="firebase.js?v=marinette-10"></script><script src="notifications.js?v=1"></script><script src="common.js?v=marinette-7"></script><script src="motion.js?v=nav-alignment-v4-1"></script><script src="song-player.js?v=player-3"></script>
+<script src="episode-picker.js?v=picker-1"></script><script src="page-transitions.js?v=2"></script>
+<script>
+(function () {
+  const API = "/api";
+  const MAX_BYTES = 100 * 1024 * 1024;
+  const MAX_SECONDS = 120;
+  const TYPES = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+
+  let data = null;
+  let offset = 0;
+  let me = null;
+  let openEntry = null;
+  let reviewItems = [];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const token = () => { try { return localStorage.getItem("mh-session-token") || ""; } catch { return ""; } };
+
+  async function api(path, opts = {}) {
+    const headers = {};
+    if (token()) headers.Authorization = "Bearer " + token();
+    if (opts.json !== undefined) { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); }
+    const res = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body, cache: "no-store" });
+    let out = {};
+    try { out = await res.json(); } catch {}
+    if (!res.ok) throw new Error(out.error || "Something went wrong. Try again.");
+    return out;
+  }
+
+  function msg(text) { $("msg").textContent = text || ""; }
+  function openAccount() { if (window.mhOpenAccount) window.mhOpenAccount(); }
+
+  function fmt(ms) {
+    if (ms < 0) ms = 0;
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    return d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${sec}s`;
+  }
+
+  function renderCountdown() {
+    if (!data) return;
+    const now = Date.now() + offset;
+    const c = data.competition;
+    $("countdown").textContent = now < c.opens
+      ? "Entries open in " + fmt(c.opens - now)
+      : c.open ? "Entries close in " + fmt(c.closes - now) : "Entries are closed";
+  }
+
+  function statusText(s) { return s === "approved" ? "approved and public" : s === "rejected" ? "not approved" : "waiting for owner review"; }
+
+  function renderUpload() {
+    const box = $("uploadBox");
+    if (!data.signedIn) {
+      box.innerHTML = `<h2>Enter the competition</h2><p>Sign in to enter. One entry per account.</p><button class="edit-btn" id="signInBtn">Sign in</button>`;
+      $("signInBtn").onclick = openAccount;
+      return;
+    }
+    if (data.mine) {
+      box.innerHTML = `<h2>Your entry</h2><p>“${esc(data.mine.title)}” is ${statusText(data.mine.status)}.</p>`;
+      return;
+    }
+    if (!data.competition.open && !data.isOwner) {
+      box.innerHTML = `<h2>Enter the competition</h2><p>${Date.now() + offset < data.competition.opens ? "Entries open on 10 January 2027." : "Entries are closed."}</p>`;
+      return;
+    }
+    box.innerHTML = `
+      <h2>Upload your edit</h2>
+      <form class="edit-form" id="uploadForm">
+        <input type="text" id="editTitle" maxlength="80" placeholder="Title of your edit" required>
+        <input type="file" id="editFile" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required>
+        <button type="submit" id="uploadBtn">Upload entry</button>
+        <div class="edit-progress" id="uploadProgress" hidden><span></span></div>
+      </form>`;
+    $("uploadForm").addEventListener("submit", submitEntry);
+  }
+
+  function guessType(file) {
+    if (file.type && TYPES[file.type]) return file.type;
+    const name = file.name.toLowerCase();
+    if (name.endsWith(".mp4")) return "video/mp4";
+    if (name.endsWith(".webm")) return "video/webm";
+    if (name.endsWith(".mov")) return "video/quicktime";
+    return "";
+  }
+
+  function videoSeconds(file) {
+    return new Promise(resolve => {
+      const v = document.createElement("video");
+      const url = URL.createObjectURL(file);
+      v.preload = "metadata";
+      v.onloadedmetadata = () => { const d = v.duration; URL.revokeObjectURL(url); resolve(d); };
+      v.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+      v.src = url;
+    });
+  }
+
+  async function submitEntry(event) {
+    event.preventDefault();
+    const title = $("editTitle").value.trim().replace(/\s+/g, " ");
+    const file = $("editFile").files[0];
+    if (!file) return msg("Choose a video file.");
+    if (title.length < 2) return msg("Give your edit a title (2 to 80 characters).");
+    const type = guessType(file);
+    if (!type) return msg("Upload an MP4, WebM or MOV video.");
+    if (file.size > MAX_BYTES) return msg("Files must be 100 MB or smaller.");
+    msg("Checking the video length…");
+    const seconds = await videoSeconds(file);
+    if (!(seconds > 0)) return msg("Could not read this video. Try an MP4 file.");
+    if (seconds > MAX_SECONDS) return msg(`Your video is ${Math.ceil(seconds)} seconds long. Entries can be up to 2 minutes.`);
+
+    $("uploadBtn").disabled = true;
+    $("uploadProgress").hidden = false;
+    const bar = $("uploadProgress").firstElementChild;
+    msg("Uploading…");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", API + "/edits");
+    if (token()) xhr.setRequestHeader("Authorization", "Bearer " + token());
+    xhr.setRequestHeader("Content-Type", type);
+    xhr.setRequestHeader("X-Title", encodeURIComponent(title));
+    xhr.upload.onprogress = e => { if (e.lengthComputable) bar.style.width = Math.round(e.loaded / e.total * 100) + "%"; };
+    xhr.onload = async () => {
+      let out = {};
+      try { out = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) {
+        msg("Thanks! Your entry is waiting for owner review.");
+        await load();
+      } else {
+        $("uploadBtn").disabled = false;
+        $("uploadProgress").hidden = true;
+        msg(out.error || "Upload failed. Try again.");
+      }
+    };
+    xhr.onerror = () => { $("uploadBtn").disabled = false; msg("The upload was interrupted. Try again."); };
+    xhr.send(file);
+  }
+
+  function renderEntries() {
+    const items = data.items || [];
+    $("entryGrid").innerHTML = items.map(item => `
+      <article class="edit-card" data-id="${esc(item.id)}">
+        <video controls playsinline preload="metadata" src="${API}/edits/video/${esc(item.id)}"></video>
+        <div class="edit-card-body">
+          <h3>${esc(item.title)}</h3>
+          <p>by ${esc(item.nickname)}</p>
+          <div class="edit-actions">
+            <button class="edit-btn ${item.myVote === 1 ? "on" : ""}" data-act="vote" data-value="1" aria-label="Like">👍 ${item.likes}</button>
+            <button class="edit-btn ${item.myVote === -1 ? "on" : ""}" data-act="vote" data-value="-1" aria-label="Dislike">👎 ${item.dislikes}</button>
+            <button class="edit-btn" data-act="comments">💬 ${item.comments}</button>
+            <button class="edit-btn" data-act="report">⚑ Report</button>
+            ${data.isOwner || (me && me.uid && item.uid === me.uid) ? `<button class="edit-btn" data-act="remove">Remove</button>` : ""}
+          </div>
+        </div>
+      </article>`).join("");
+    $("emptyNote").textContent = items.length ? "" : "No approved entries yet. Check back once the competition is open.";
+  }
+
+  async function vote(id, value) {
+    if (!data.signedIn) return openAccount();
+    const item = data.items.find(i => i.id === id);
+    const next = item.myVote === value ? 0 : value;
+    try {
+      const r = await api(`/edits/${encodeURIComponent(id)}/vote`, { method: "POST", json: { value: next } });
+      item.myVote = r.myVote; item.likes = r.likes; item.dislikes = r.dislikes;
+      renderEntries();
+    } catch (e) { msg(e.message); }
+  }
+
+  async function report(id) {
+    if (!data.signedIn) return openAccount();
+    const reason = window.prompt("Why are you reporting this edit? For example: inappropriate, not allowed, copyright, other.", "Inappropriate");
+    if (reason === null) return;
+    try {
+      await api(`/edits/${encodeURIComponent(id)}/report`, { method: "POST", json: { reason } });
+      msg("Thanks. The owner will look at this.");
+    } catch (e) { msg(e.message); }
+  }
+
+  async function removeEntry(id) {
+    if (!window.confirm("Remove this entry? This cannot be undone.")) return;
+    try {
+      await api(`/edits/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (openEntry === id) $("commentPanel").hidden = true;
+      await load();
+    } catch (e) { msg(e.message); }
+  }
+
+  async function showComments(id) {
+    openEntry = id;
+    const item = data.items.find(i => i.id === id);
+    $("commentPanel").hidden = false;
+    $("commentTitle").textContent = "Comments on “" + (item ? item.title : "this edit") + "”";
+    await renderComments();
+    $("commentPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function renderComments() {
+    if (!openEntry) return;
+    const list = $("commentList");
+    try {
+      const r = await api("/comments?episode=" + encodeURIComponent("edit:" + openEntry));
+      const items = r.items || [];
+      list.innerHTML = items.length ? items.map(c => {
+        const canDelete = me && (me.uid === c.authorUid || (data && data.isOwner));
+        return `<div class="edit-comment">
+          <strong>${esc(c.authorNickname)}</strong> <small>${new Date(c.createdAt).toLocaleString()}</small>
+          <p>${esc(c.text)}</p>
+          ${canDelete ? `<button class="edit-btn" data-del="${esc(c.id)}" style="margin-top:6px;padding:4px 10px;font-size:13px">Delete</button>` : ""}
+        </div>`;
+      }).join("") : "<p>No comments yet. Be the first.</p>";
+    } catch (e) { list.innerHTML = `<p>${esc(e.message)}</p>`; }
+  }
+
+  $("commentForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!openEntry) return;
+    if (!data.signedIn) return openAccount();
+    const text = $("commentText").value.trim();
+    if (!text) return;
+    try {
+      await api("/comments", { method: "POST", json: { episodeKey: "edit:" + openEntry, text } });
+      $("commentText").value = "";
+      await renderComments();
+      await load();
+    } catch (err) { msg(err.message); }
+  });
+
+  $("commentList").addEventListener("click", async e => {
+    const id = e.target.dataset.del;
+    if (!id) return;
+    try { await api("/comments/" + encodeURIComponent(id), { method: "DELETE" }); await renderComments(); }
+    catch (err) { msg(err.message); }
+  });
+
+  $("entryGrid").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const id = btn.closest(".edit-card").dataset.id;
+    const act = btn.dataset.act;
+    if (act === "vote") vote(id, Number(btn.dataset.value));
+    else if (act === "comments") showComments(id);
+    else if (act === "report") report(id);
+    else if (act === "remove") removeEntry(id);
+  });
+
+  // Owner review panel
+  async function loadReview() {
+    $("reviewBox").hidden = false;
+    try {
+      const r = await api("/edits/review");
+      reviewItems = r.items || [];
+      $("reviewList").innerHTML = reviewItems.length ? `<table><thead><tr><th>Entry</th><th>Status</th><th>Reports</th><th>Actions</th></tr></thead><tbody>${
+        reviewItems.map(it => `
+          <tr data-id="${esc(it.id)}" data-uid="${esc(it.uid)}">
+            <td><strong>${esc(it.title)}</strong><br><small>by ${esc(it.nickname)} · ${(it.size / 1048576).toFixed(1)} MB</small>
+              ${it.banned ? '<br><small>Uploader is banned</small>' : ""}
+              <div class="prev"></div></td>
+            <td><span class="pill">${esc(it.status)}</span></td>
+            <td>${it.reports}${it.reasons.length ? "<br><small>" + it.reasons.map(esc).join(", ") + "</small>" : ""}</td>
+            <td class="edit-actions">
+              <button class="edit-btn" data-rv="preview">Preview</button>
+              ${it.status !== "approved" ? '<button class="edit-btn" data-rv="approve">Approve</button>' : ""}
+              ${it.status !== "rejected" ? '<button class="edit-btn" data-rv="reject">Reject</button>' : ""}
+              ${it.banned ? '<button class="edit-btn" data-rv="unban">Unban</button>' : '<button class="edit-btn" data-rv="ban">Ban uploader</button>'}
+              <button class="edit-btn" data-rv="remove">Remove</button>
+            </td>
+          </tr>`).join("")
+      }</tbody></table>` : "<p>No entries yet.</p>";
+    } catch (e) { $("reviewList").innerHTML = `<p>${esc(e.message)}</p>`; }
+  }
+
+  $("reviewList").addEventListener("click", async e => {
+    const btn = e.target.closest("button[data-rv]");
+    if (!btn) return;
+    const row = btn.closest("tr");
+    const id = row.dataset.id, uid = row.dataset.uid, act = btn.dataset.rv;
+    try {
+      if (act === "preview") {
+        // Owner preview fetches the video with the session token (pending entries are not public).
+        const res = await fetch(`${API}/edits/video/${encodeURIComponent(id)}`, { headers: { Authorization: "Bearer " + token() } });
+        if (!res.ok) throw new Error("Could not load the video.");
+        const url = URL.createObjectURL(await res.blob());
+        row.querySelector(".prev").innerHTML = `<video controls src="${url}"></video>`;
+        return;
+      }
+      if (act === "approve") await api(`/edits/${encodeURIComponent(id)}/review`, { method: "POST", json: { status: "approved" } });
+      if (act === "reject") await api(`/edits/${encodeURIComponent(id)}/review`, { method: "POST", json: { status: "rejected" } });
+      if (act === "ban" && window.confirm("Ban this uploader from entering the competition? Their entries will be rejected.")) await api(`/edits/ban/${encodeURIComponent(uid)}`, { method: "POST" });
+      if (act === "unban") await api(`/edits/ban/${encodeURIComponent(uid)}`, { method: "DELETE" });
+      if (act === "remove" && window.confirm("Remove this entry for good?")) await api(`/edits/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await load();
+    } catch (err) { msg(err.message); }
+  });
+
+  async function load() {
+    try {
+      data = await api("/edits");
+      offset = data.competition.now - Date.now();
+      me = null;
+      if (data.signedIn) { try { me = (await api("/auth/me")).user; } catch {} }
+      renderCountdown();
+      renderUpload();
+      renderEntries();
+      if (data.isOwner) await loadReview();
+      if (!openEntry) $("commentPanel").hidden = true;
+    } catch (e) {
+      $("uploadBox").innerHTML = `<p>${esc(e.message)}</p>`;
+    }
+  }
+
+  load();
+  setInterval(renderCountdown, 1000);
+  window.addEventListener("mh-auth-changed", load);
+})();
+</script>
+</body>
+</html>
